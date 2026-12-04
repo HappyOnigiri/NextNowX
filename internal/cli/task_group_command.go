@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"errors"
 	"io"
 	"text/tabwriter"
 
@@ -39,8 +40,34 @@ func (s *state) taskGroupCommand() *cobra.Command {
 				return s.write(group, renderMessage("Renamed task group %s.", group.ID))
 			},
 		},
+		s.taskGroupUpdateCommand(),
 		s.taskGroupDeleteCommand(),
 	)
+	return command
+}
+
+func (s *state) taskGroupUpdateCommand() *cobra.Command {
+	var name, color string
+	command := &cobra.Command{
+		Use:     "update GROUP_ID",
+		Short:   "Update a task group's name or color",
+		Example: "nnx task group update G-1 --name Payments --color '#A1B2C3'",
+		Args:    cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			updatedName := changedFlag(cmd, "name", &name)
+			updatedColor := changedFlag(cmd, "color", &color)
+			if updatedName == nil && updatedColor == nil {
+				return &usageError{err: errors.New("at least one of --name or --color is required")}
+			}
+			group, err := s.service.UpdateTaskGroup(cmd.Context(), args[0], updatedName, updatedColor)
+			if err != nil {
+				return err
+			}
+			return s.write(group, renderMessage("Updated task group %s.", group.ID))
+		},
+	}
+	command.Flags().StringVar(&name, "name", "", "new name for the task group")
+	command.Flags().StringVar(&color, "color", "", "color in #rrggbb format (use --color= to restore the default)")
 	return command
 }
 

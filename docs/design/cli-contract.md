@@ -31,7 +31,9 @@ JSON の `status`・`display_state`・`block_labels` は安定値を保つ。
 
 task の JSON は種類を `kind`（`development` または `work`）で返す。`task create` の `--kind` は省略すると `development`、`task update` では省略すると種類を維持する。
 
-タスクグループには `G-<number>` 形式の公開 ID があり、`task group create`・`list`・`rename`・`delete` で扱う。
+タスクグループには `G-<number>` 形式の公開 ID があり、`task group create`・`list`・`rename`・`update`・`delete` で扱う。
+`task group update GROUP_ID` には `--name` と `--color` の少なくとも一方を指定する。省略した項目は現在の値を維持し、両方を指定すると同時に更新する。
+`--color=` を指定すると既定色に戻る。`task group update --json` は更新後のグループを返す。
 `task create` の `--group GROUP_ID` は同じ feature のグループを指定し、省略時は未所属で作成する。
 `task update` では `--group` を省略すると所属を維持し、空文字列を渡すと所属を解除する。
 タスクの JSON は `group_id` を返し、未所属は空文字列で表す。
