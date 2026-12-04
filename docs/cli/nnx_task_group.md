@@ -24,4 +24,5 @@ Manage task groups in a feature
 * [nnx task group delete](nnx_task_group_delete.md)	 - Delete a group and ungroup its tasks; --cascade deletes its references
 * [nnx task group list](nnx_task_group_list.md)	 - List task groups in a feature
 * [nnx task group rename](nnx_task_group_rename.md)	 - Rename a task group
+* [nnx task group update](nnx_task_group_update.md)	 - Update a task group's name or color
 

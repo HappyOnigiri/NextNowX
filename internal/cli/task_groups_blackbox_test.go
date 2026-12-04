@@ -80,6 +80,64 @@ func TestBlackBoxTaskGroups(t *testing.T) {
 	}
 }
 
+func TestBlackBoxTaskGroupUpdate(t *testing.T) {
+	binary := buildCLI(t)
+	path := filepath.Join(t.TempDir(), "task-group-update.db")
+	run := func(args ...string) json.RawMessage {
+		t.Helper()
+		return runCLIData(t, binary, path, args...)
+	}
+	project := decodeID(t, run("project", "create", "Project"))
+	feature := decodeID(t, run("feature", "create", "Feature", "--project", project))
+	group := decodeID(t, run("task", "group", "create", feature, "Checkout"))
+	expectedGroup := func(name, color string) json.RawMessage {
+		t.Helper()
+		want, err := json.Marshal(domain.TaskGroup{ID: group, FeatureID: feature, Name: name, Color: color})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return want
+	}
+	assertChange := func(name, color string, args ...string) {
+		t.Helper()
+		want := expectedGroup(name, color)
+		assertJSONEqual(t, run(args...), want, "task group command result")
+		assertJSONEqual(t, run("show", group), want, "saved task group")
+	}
+	update := []string{"task", "group", "update", group}
+	assertChange("Checkout", "#a1b2c3", append(update, "--color", "#A1B2C3")...)
+	assertChange("Delivery", "#a1b2c3", append(update, "--name", "  Delivery  ")...)
+	assertChange("Payments", "#112233", append(update, "--name", "Payments", "--color", "#112233")...)
+	assertChange("Orders", "#112233", "task", "group", "rename", group, "Orders")
+	assertChange("Orders", "", append(update, "--color=")...)
+
+	out := executeCLI(t, binary, "", append([]string{"--db", path}, append(update, "--color", "#112233")...)...)
+	if out.exit != 0 || out.stderr != "" || out.stdout != "Updated task group "+group+".\n" {
+		t.Fatalf("task group update text = %+v", out)
+	}
+	want := expectedGroup("Orders", "#112233")
+	requireError := func(code string, args ...string) {
+		t.Helper()
+		out := executeCLI(t, binary, "", append([]string{"--db", path, "--json"}, args...)...)
+		if out.exit == 0 || out.stdout != "" {
+			t.Fatalf("%v output = %+v, want failure with empty stdout", args, out)
+		}
+		if result := decodeFailure(t, []byte(out.stderr), out.stderr); result.ErrorCode != code {
+			t.Fatalf("%v error code = %q, want %q", args, result.ErrorCode, code)
+		}
+		assertJSONEqual(t, run("show", group), want, "task group after rejected update")
+	}
+	requireError("usage_error", update...)
+	requireError("invalid_task_group_color", append(update, "--name", "Invalid update", "--color", "red")...)
+	requireError("invalid_title", append(update, "--name=", "--color=")...)
+	requireError("not_found", "task", "group", "update", "G-999", "--color=")
+	run("feature", "archive", feature)
+	requireError("archived_read_only", append(update, "--name", "Archived", "--color=")...)
+	run("feature", "unarchive", feature)
+	run("project", "archive", project)
+	requireError("archived_read_only", append(update, "--name", "Archived", "--color=")...)
+}
+
 func TestBlackBoxGroupDocumentCommands(t *testing.T) {
 	binary := buildCLI(t)
 	path := filepath.Join(t.TempDir(), "group-documents.db")
