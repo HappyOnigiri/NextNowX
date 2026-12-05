@@ -74,7 +74,7 @@ func (repositoryStub) GetTask(context.Context, string) (domain.Task, error) {
 	return domain.Task{}, errors.New("unexpected GetTask call")
 }
 
-func (repositoryStub) UpdateTask(context.Context, domain.Task, *string) (domain.Task, error) {
+func (repositoryStub) UpdateTask(context.Context, domain.Task, *string, *string) (domain.Task, error) {
 	return domain.Task{}, errors.New("unexpected UpdateTask call")
 }
 
@@ -265,7 +265,7 @@ func TestGetNodeResolvesFeatureAndTaskIDs(t *testing.T) {
 	}
 }
 
-func (r *taskRepository) UpdateTask(_ context.Context, task domain.Task, _ *string) (domain.Task, error) {
+func (r *taskRepository) UpdateTask(_ context.Context, task domain.Task, _, _ *string) (domain.Task, error) {
 	r.task = task
 	return task, nil
 }
@@ -379,19 +379,19 @@ func TestUpdateTaskAcceptsManualOverrides(t *testing.T) {
 	service := app.New(repository, nil)
 	completed := domain.TaskStatusCompleted
 
-	updated, err := service.UpdateTask(context.Background(), "task-id", nil, &completed, nil, nil, nil)
+	updated, err := service.UpdateTask(context.Background(), "task-id", nil, &completed, nil, nil, nil, nil)
 	if err != nil || updated.Status != domain.TaskStatusCompleted {
 		t.Fatalf("updated task=%+v err=%v", updated, err)
 	}
 
 	designing := domain.TaskStatusDesigning
-	updated, err = service.UpdateTask(context.Background(), "task-id", nil, &designing, nil, nil, nil)
+	updated, err = service.UpdateTask(context.Background(), "task-id", nil, &designing, nil, nil, nil, nil)
 	if err != nil || updated.Status != domain.TaskStatusDesigning {
 		t.Fatalf("updated task=%+v err=%v", updated, err)
 	}
 
 	invalid := domain.TaskStatus("designed")
-	if _, err := service.UpdateTask(context.Background(), "task-id", nil, &invalid, nil, nil, nil); err == nil {
+	if _, err := service.UpdateTask(context.Background(), "task-id", nil, &invalid, nil, nil, nil, nil); err == nil {
 		t.Fatal("a display state is not a stored status and must be rejected")
 	}
 }

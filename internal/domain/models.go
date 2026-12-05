@@ -218,6 +218,7 @@ type TaskGroup struct {
 }
 
 type Task struct {
+	Color                 string            `json:"color"`
 	GroupID               string            `json:"group_id"`
 	Kind                  TaskKind          `json:"kind"`
 	ID                    string            `json:"id"`

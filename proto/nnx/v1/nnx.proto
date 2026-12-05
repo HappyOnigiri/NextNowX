@@ -291,6 +291,8 @@ enum DomainErrorCode {
   DOMAIN_ERROR_CODE_DUPLICATE_TASK_GROUP_NAME = 37;
   // DOMAIN_ERROR_CODE_INVALID_TASK_GROUP_COLOR はグループの色の書式が不正なことを表す。
   DOMAIN_ERROR_CODE_INVALID_TASK_GROUP_COLOR = 38;
+  // DOMAIN_ERROR_CODE_INVALID_TASK_COLOR はタスクカードの色の書式が不正なことを表す。
+  DOMAIN_ERROR_CODE_INVALID_TASK_COLOR = 39;
 }
 
 // GitHubAuthMethodType は GitHub のトークンの取得方法を表す。
@@ -560,6 +562,8 @@ message Task {
   TaskKind kind = 16;
   // group_id は所属するグループの公開 ID。空文字列は未所属。
   string group_id = 17;
+  // color はタスクカードの色。空文字列は既定色。
+  string color = 18;
 }
 
 // Dependency は 1 つの feature 内で blocker task から blocked task への有向辺を表す。
@@ -848,6 +852,8 @@ message UpdateTaskRequest {
   optional TaskKind kind = 6;
   // group_id は省略すると所属を維持し、空文字列なら解除する。
   optional string group_id = 7;
+  // color は省略すると現在値を維持し、空文字列なら既定色に戻す。
+  optional string color = 8;
 }
 
 // UpdateTaskResponse は更新後の task を返す。

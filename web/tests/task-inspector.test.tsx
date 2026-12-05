@@ -100,7 +100,7 @@ vi.mock("../src/hooks", () => ({
     mutation.mutate.mockImplementation(
       (input: unknown, options?: { onSuccess?: (data: unknown) => void }) => {
         const result = mutationFn(input);
-        if (options?.onSuccess) {
+        if (options?.onSuccess && !mutation.error) {
           void Promise.resolve(result).then(options.onSuccess);
         }
         return result;
@@ -137,6 +137,43 @@ describe("TaskInspector", () => {
       mutation.isPending = false;
       mutation.error = null;
     }
+  });
+
+  it("saves color changes and keeps the draft after a failed save", () => {
+    const task = makeTask({ color: "#a1b2c3" });
+    render(
+      <TaskInspector
+        task={task}
+        tasks={[task]}
+        pullRequest={undefined}
+        documents={[]}
+        onPreview={vi.fn()}
+        onClose={vi.fn()}
+      />,
+      { wrapper: Wrapper },
+    );
+    const save = screen.getByRole("button", { name: "Save task" });
+    const stored = screen.getByRole("radio", { name: "Saved color (#a1b2c3)" });
+    const defaultColor = screen.getByRole("radio", { name: "Default" });
+
+    expect(stored).toBeChecked();
+    expect(save).toBeDisabled();
+    fireEvent.click(defaultColor);
+    expect(save).toBeEnabled();
+    fireEvent.click(stored);
+    expect(save).toBeDisabled();
+
+    mutationFor("updateTask").error = new Error("Color could not be saved");
+    fireEvent.click(defaultColor);
+    fireEvent.click(save);
+    expect(apiFor("updateTask")).toHaveBeenCalledWith(
+      expect.objectContaining({ id: task.id, color: "" }),
+    );
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Color could not be saved",
+    );
+    expect(defaultColor).toBeChecked();
+    expect(save).toBeEnabled();
   });
 
   it("edits a task and keeps reference editing in the inspector", async () => {

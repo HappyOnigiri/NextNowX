@@ -126,6 +126,7 @@ func domainPromptTemplateOverridesUpdate(
 
 func protoTask(v domain.Task) *nnxv1.Task {
 	return &nnxv1.Task{
+		Color:                 v.Color,
 		Kind:                  protoTaskKind(v.Kind),
 		GroupId:               v.GroupID,
 		Id:                    v.ID,
@@ -549,6 +550,8 @@ func protoDomainErrorCode(value domain.DomainErrorCode) nnxv1.DomainErrorCode {
 		return nnxv1.DomainErrorCode_DOMAIN_ERROR_CODE_PULL_REQUEST_ON_WORK_TASK
 	case domain.DomainErrorCodeInvalidStatus:
 		return nnxv1.DomainErrorCode_DOMAIN_ERROR_CODE_INVALID_STATUS
+	case domain.DomainErrorCodeInvalidTaskColor:
+		return nnxv1.DomainErrorCode_DOMAIN_ERROR_CODE_INVALID_TASK_COLOR
 	case domain.DomainErrorCodeInvalidTaskGroupColor:
 		return nnxv1.DomainErrorCode_DOMAIN_ERROR_CODE_INVALID_TASK_GROUP_COLOR
 	case domain.DomainErrorCodeDuplicateTaskGroupName:

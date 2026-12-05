@@ -65,8 +65,8 @@ func TestMigrationConstraintsAndRollback(t *testing.T) {
 	if err := database.DB().
 		QueryRowContext(ctx, `SELECT COUNT(*) FROM schema_migrations`).
 		Scan(&migrations); err != nil ||
-		migrations != 25 {
-		t.Fatalf("migration count=%d err=%v, want 25", migrations, err)
+		migrations != 26 {
+		t.Fatalf("migration count=%d err=%v, want 26", migrations, err)
 	}
 	var foreignKeys, journalMode int
 	var journal string
@@ -643,8 +643,8 @@ func TestMigrationRepairsConflictingBranchVersions(t *testing.T) {
 	var migrationCount int
 	if err := database.DB().
 		QueryRowContext(ctx, `SELECT COUNT(*) FROM schema_migrations`).
-		Scan(&migrationCount); err != nil || migrationCount != 25 {
-		t.Fatalf("migration count=%d err=%v, want 25", migrationCount, err)
+		Scan(&migrationCount); err != nil || migrationCount != 26 {
+		t.Fatalf("migration count=%d err=%v, want 26", migrationCount, err)
 	}
 	var status string
 	if err := database.DB().
@@ -1073,7 +1073,7 @@ func TestUpdateClearsFieldsWhenExplicitlyEmpty(t *testing.T) {
 	}
 
 	empty := ""
-	updatedTask, err := service.UpdateTask(ctx, task.ID, nil, nil, &empty, nil, nil)
+	updatedTask, err := service.UpdateTask(ctx, task.ID, nil, nil, &empty, nil, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1501,7 +1501,7 @@ func TestTaskStatusOverridesAndAutomaticPRState(t *testing.T) {
 		nil,
 		&completed,
 		nil, nil,
-		nil,
+		nil, nil,
 	)
 	if err != nil || updated.Status != domain.TaskStatusCompleted {
 		t.Fatalf("PR task completion override: task=%+v err=%v", updated, err)
@@ -1510,12 +1510,12 @@ func TestTaskStatusOverridesAndAutomaticPRState(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := service.UpdateTask(ctx, manual.ID, nil, &completed, nil, nil, nil); err != nil {
+	if _, err := service.UpdateTask(ctx, manual.ID, nil, &completed, nil, nil, nil, nil); err != nil {
 		t.Fatalf("manual task completion: %v", err)
 	}
 
 	auto := domain.TaskStatusNotStarted
-	if _, err := service.UpdateTask(ctx, prTask.ID, nil, &auto, nil, nil, nil); err != nil {
+	if _, err := service.UpdateTask(ctx, prTask.ID, nil, &auto, nil, nil, nil, nil); err != nil {
 		t.Fatalf("clear PR task override: %v", err)
 	}
 	if _, err := service.AttachPullRequest(ctx, prTask.ID, "https://github.com/acme/api/pull/3"); err != nil {

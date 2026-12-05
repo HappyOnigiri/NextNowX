@@ -13,13 +13,16 @@
    surface until nothing about it is worth reading, and then it lies flush with
    the page. See docs/design/webui.md. */
 .task-card {
+  --task-card-background: var(--surface);
+  --task-card-border: var(--border);
+
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 12px;
   align-items: center;
-  border: 1px solid var(--border);
+  border: 1px solid var(--task-card-tinted-border, var(--task-card-border));
   border-radius: 6px;
-  background: var(--surface);
+  background: var(--task-card-tinted-background, var(--task-card-background));
   box-shadow: 0 1px 3px
     color-mix(in srgb, var(--border-strong) 30%, transparent);
   padding: 14px 18px;
@@ -28,8 +31,9 @@
 /* 沈んだカードは影を手放し、面も地の側へ寄せる。ただし枠と面をそのまま地と
    同じにはしない。境界を失うとどこまでが 1 件か読めなくなるためである。 */
 .task-card.is-dormant {
-  border-color: color-mix(in srgb, var(--border) 55%, transparent);
-  background: color-mix(in srgb, var(--surface) 40%, var(--bg));
+  --task-card-border: color-mix(in srgb, var(--border) 55%, transparent);
+  --task-card-background: color-mix(in srgb, var(--surface) 40%, var(--bg));
+
   box-shadow: none;
 }
 
@@ -47,7 +51,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  border: 1px solid var(--border);
+  border: 1px solid var(--task-card-tinted-border, var(--border));
   border-radius: inherit;
   mask: repeating-linear-gradient(45deg, #000 0 6px, transparent 6px 12px);
   pointer-events: none;

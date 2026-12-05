@@ -59,6 +59,7 @@ describe("TaskNode", () => {
       id: "T-42",
       data: {
         title: "Merge billing schema",
+        color: "#a1b2c3",
         assignee: "Carol",
         state: TaskDisplayState.IN_REVIEW,
         dormant: false,
@@ -88,7 +89,7 @@ describe("TaskNode", () => {
         onPreview,
         onAddReference,
       },
-      selected: false,
+      selected: true,
       isConnectable: true,
       zIndex: 0,
       dragging: false,
@@ -120,7 +121,12 @@ describe("TaskNode", () => {
     expect(screen.getByText("Merge billing schema")).toBeInTheDocument();
     expect(screen.getByText("Carol")).toBeInTheDocument();
     expect(screen.queryByText("READY")).not.toBeInTheDocument();
-    expect(container.querySelector(".state-in-review")).toBeInTheDocument();
+    expect(container.querySelector(".state-in-review")).toHaveClass(
+      "is-selected",
+    );
+    expect(
+      container.querySelector(".task-node")?.getAttribute("style"),
+    ).toContain("#a1b2c3");
     // ステータスとブロックラベルは別の系統なので、ノードには両方が出る。
     expect(container.querySelector(".block-conflict")).toBeInTheDocument();
     // pull request 自身の異常は、その行の印として理由つきで出る。
@@ -179,6 +185,9 @@ describe("TaskNode", () => {
       container.querySelector(".graph-group-row .status-badge"),
     ).toBeInTheDocument();
     expect(container.querySelectorAll(".task-edge-port")).toHaveLength(0);
+    expect(
+      container.querySelector(".graph-group-row")?.getAttribute("style"),
+    ).not.toContain("#a1b2c3");
     fireEvent.click(
       screen.getByRole("button", { name: "Merge billing schema" }),
     );
@@ -195,6 +204,7 @@ describe("TaskNode", () => {
       id: "task",
       data: {
         title: "Archived task",
+        color: "",
         assignee: "",
         state: TaskDisplayState.NOT_STARTED,
         dormant: false,
@@ -241,6 +251,7 @@ describe("TaskNode", () => {
       id: "task",
       data: {
         title: "Ship API",
+        color: "",
         assignee: "",
         state: TaskDisplayState.NOT_STARTED,
         dormant: false,
@@ -299,6 +310,7 @@ describe("TaskNode", () => {
       id: "task",
       data: {
         title: "Ship API",
+        color: "",
         assignee: "",
         state: TaskDisplayState.NOT_STARTED,
         dormant: false,
@@ -341,6 +353,7 @@ describe("TaskNode", () => {
       id: "task",
       data: {
         title: "Ship API",
+        color: "",
         assignee: "",
         state: TaskDisplayState.IMPLEMENTED,
         dormant: true,

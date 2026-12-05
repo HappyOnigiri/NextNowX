@@ -120,6 +120,7 @@ type Task struct {
 	PublicID  string         `json:"public_id"`
 	Kind      string         `json:"kind"`
 	GroupID   sql.NullString `json:"group_id"`
+	Color     string         `json:"color"`
 }
 
 type TaskGroup struct {

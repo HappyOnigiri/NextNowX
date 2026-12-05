@@ -7,6 +7,7 @@ import {
   type TaskLabelAppearances,
 } from "../gen/nnx/v1/nnx_pb";
 import { taskStatusLabel } from "../i18n/domain";
+import { CardColorPalette } from "./CardColorPalette";
 import { MutationError } from "./MutationError";
 import { type TaskDraftController } from "./taskDraft";
 import { TaskGroupSelect } from "./TaskGroupSelect";
@@ -121,6 +122,17 @@ export function TaskInspectorTaskForm({
           />
         </label>
       </div>
+      <CardColorPalette
+        color={draft.color ?? task.color}
+        savedColor={task.color}
+        disabled={controller.pending}
+        onChange={(color) => {
+          setDraft({
+            ...draft,
+            color: color === task.color ? undefined : color,
+          });
+        }}
+      />
       <MutationError error={controller.error} />
     </div>
   );

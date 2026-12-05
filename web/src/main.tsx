@@ -6,6 +6,7 @@ import ReactDOM from "react-dom/client";
 import "./i18n";
 import { router } from "./router";
 import "./styles/base.css";
+import "./styles/card-color-palette.css";
 import "./styles/components.css";
 import "./styles/dashboard.css";
 import "./styles/graph.css";

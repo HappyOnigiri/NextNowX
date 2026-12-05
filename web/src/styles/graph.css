@@ -136,14 +136,17 @@
 /* 寸法の正本は useGraphLayout で、ここはその枠に従う。カードだけを小さく
    すると、枠基準で置いたエッジの端点がカードの外に残る。 */
 .task-node {
+  --task-card-background: var(--surface);
+  --task-card-border: var(--border-strong);
+
   width: 284px;
   height: 100%;
   min-height: 148px;
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--task-card-tinted-border, var(--task-card-border));
   border-radius: 4px;
-  background: var(--surface);
+  background: var(--task-card-tinted-background, var(--task-card-background));
   box-shadow: 0 3px 12px rgb(0 0 0 / 22%);
   padding: 10px 12px;
   transition: border-color 0.15s;
@@ -152,8 +155,9 @@
 /* 沈んだノードは影を手放し、面も canvas の側へ寄せる。ただし地と同じ色には
    しない。境界が依存線やドットと混ざり、1 つの task の範囲が読めなくなる。 */
 .task-node.is-dormant {
-  border-color: var(--border);
-  background: color-mix(in srgb, var(--surface) 40%, var(--bg));
+  --task-card-border: var(--border);
+  --task-card-background: color-mix(in srgb, var(--surface) 40%, var(--bg));
+
   box-shadow: none;
 }
 
@@ -170,7 +174,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  border: 1px solid var(--border);
+  border: 1px solid var(--task-card-tinted-border, var(--border));
   border-radius: inherit;
   mask: repeating-linear-gradient(45deg, #000 0 6px, transparent 6px 12px);
   pointer-events: none;

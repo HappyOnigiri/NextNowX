@@ -9,6 +9,7 @@ interface TaskDraft {
   kind: TaskKind;
   assignee: string;
   groupId?: string | undefined;
+  color?: string | undefined;
 }
 
 export interface TaskDraftController {
@@ -36,12 +37,14 @@ export function useTaskDraft(task: Task): TaskDraftController {
   const updateTask = useDomainMutation(mutations.updateTask);
   const [draft, setDraft] = useState(() => draftOf(task));
   const saved = draftOf(task);
-  const { groupId, ...fields } = draft;
+  const { groupId, color, ...fields } = draft;
   const groupChanged = groupId !== undefined && groupId !== task.groupId;
+  const colorChanged = color !== undefined && color !== task.color;
   return {
     draft,
     dirty:
       groupChanged ||
+      colorChanged ||
       draft.title !== saved.title ||
       draft.status !== saved.status ||
       draft.kind !== saved.kind ||
@@ -51,19 +54,24 @@ export function useTaskDraft(task: Task): TaskDraftController {
     setDraft,
     save: () => {
       const input = { id: task.id, ...fields };
-      if (!groupChanged) {
+      if (!groupChanged && !colorChanged) {
         updateTask.mutate(input);
         return;
       }
       updateTask.mutate(
-        { ...input, groupId },
+        {
+          ...input,
+          ...(groupChanged ? { groupId } : {}),
+          ...(colorChanged ? { color } : {}),
+        },
         {
           onSuccess: () => {
-            setDraft((current) =>
-              current.groupId === groupId
-                ? { ...current, groupId: undefined }
-                : current,
-            );
+            setDraft((current) => ({
+              ...current,
+              groupId:
+                current.groupId === groupId ? undefined : current.groupId,
+              color: current.color === color ? undefined : current.color,
+            }));
           },
         },
       );

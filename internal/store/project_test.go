@@ -90,7 +90,7 @@ func TestGetNodeReturnsDerivedSnapshotValues(t *testing.T) {
 		t.Fatal(err)
 	}
 	status := domain.TaskStatusCompleted
-	if _, err := service.UpdateTask(ctx, completed.ID, nil, &status, nil, nil, nil); err != nil {
+	if _, err := service.UpdateTask(ctx, completed.ID, nil, &status, nil, nil, nil, nil); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := service.UpsertImplementationPlan(
@@ -260,7 +260,7 @@ func (f readOnlyFixture) refusedWrites(ctx context.Context) map[string]error {
 	service := f.service
 	_, dependencyErr := service.AddDependency(ctx, f.blocker.ID, f.blocked.ID)
 	_, taskErr := service.CreateTask(ctx, f.feature.ID, "New", "", "", "")
-	_, updateTaskErr := service.UpdateTask(ctx, f.blocker.ID, stringPointer("Renamed"), nil, nil, nil, nil)
+	_, updateTaskErr := service.UpdateTask(ctx, f.blocker.ID, stringPointer("Renamed"), nil, nil, nil, nil, nil)
 	_, pullRequestErr := service.AttachPullRequest(ctx, f.blocked.ID, "https://github.com/acme/api/pull/2")
 	_, planErr := service.UpsertImplementationPlan(
 		ctx, f.blocked.ID, domain.Document{Kind: domain.DocumentKindMarkdown, Content: "# Later"},

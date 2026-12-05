@@ -872,6 +872,8 @@ const (
 	DomainErrorCode_DOMAIN_ERROR_CODE_DUPLICATE_TASK_GROUP_NAME DomainErrorCode = 37
 	// DOMAIN_ERROR_CODE_INVALID_TASK_GROUP_COLOR はグループの色の書式が不正なことを表す。
 	DomainErrorCode_DOMAIN_ERROR_CODE_INVALID_TASK_GROUP_COLOR DomainErrorCode = 38
+	// DOMAIN_ERROR_CODE_INVALID_TASK_COLOR はタスクカードの色の書式が不正なことを表す。
+	DomainErrorCode_DOMAIN_ERROR_CODE_INVALID_TASK_COLOR DomainErrorCode = 39
 )
 
 // Enum value maps for DomainErrorCode.
@@ -910,6 +912,7 @@ var (
 		36: "DOMAIN_ERROR_CODE_PULL_REQUEST_ON_WORK_TASK",
 		37: "DOMAIN_ERROR_CODE_DUPLICATE_TASK_GROUP_NAME",
 		38: "DOMAIN_ERROR_CODE_INVALID_TASK_GROUP_COLOR",
+		39: "DOMAIN_ERROR_CODE_INVALID_TASK_COLOR",
 	}
 	DomainErrorCode_value = map[string]int32{
 		"DOMAIN_ERROR_CODE_UNSPECIFIED":                   0,
@@ -945,6 +948,7 @@ var (
 		"DOMAIN_ERROR_CODE_PULL_REQUEST_ON_WORK_TASK":     36,
 		"DOMAIN_ERROR_CODE_DUPLICATE_TASK_GROUP_NAME":     37,
 		"DOMAIN_ERROR_CODE_INVALID_TASK_GROUP_COLOR":      38,
+		"DOMAIN_ERROR_CODE_INVALID_TASK_COLOR":            39,
 	}
 )
 
@@ -2203,7 +2207,9 @@ type Task struct {
 	// kind はタスクの種類。
 	Kind TaskKind `protobuf:"varint,16,opt,name=kind,proto3,enum=nnx.v1.TaskKind" json:"kind,omitempty"`
 	// group_id は所属するグループの公開 ID。空文字列は未所属。
-	GroupId       string `protobuf:"bytes,17,opt,name=group_id,json=groupId,proto3" json:"group_id,omitempty"`
+	GroupId string `protobuf:"bytes,17,opt,name=group_id,json=groupId,proto3" json:"group_id,omitempty"`
+	// color はタスクカードの色。空文字列は既定色。
+	Color         string `protobuf:"bytes,18,opt,name=color,proto3" json:"color,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2339,6 +2345,13 @@ func (x *Task) GetKind() TaskKind {
 func (x *Task) GetGroupId() string {
 	if x != nil {
 		return x.GroupId
+	}
+	return ""
+}
+
+func (x *Task) GetColor() string {
+	if x != nil {
+		return x.Color
 	}
 	return ""
 }
@@ -3919,7 +3932,9 @@ type UpdateTaskRequest struct {
 	// kind は未指定なら変更しない。
 	Kind *TaskKind `protobuf:"varint,6,opt,name=kind,proto3,enum=nnx.v1.TaskKind,oneof" json:"kind,omitempty"`
 	// group_id は省略すると所属を維持し、空文字列なら解除する。
-	GroupId       *string `protobuf:"bytes,7,opt,name=group_id,json=groupId,proto3,oneof" json:"group_id,omitempty"`
+	GroupId *string `protobuf:"bytes,7,opt,name=group_id,json=groupId,proto3,oneof" json:"group_id,omitempty"`
+	// color は省略すると現在値を維持し、空文字列なら既定色に戻す。
+	Color         *string `protobuf:"bytes,8,opt,name=color,proto3,oneof" json:"color,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3992,6 +4007,13 @@ func (x *UpdateTaskRequest) GetKind() TaskKind {
 func (x *UpdateTaskRequest) GetGroupId() string {
 	if x != nil && x.GroupId != nil {
 		return *x.GroupId
+	}
+	return ""
+}
+
+func (x *UpdateTaskRequest) GetColor() string {
+	if x != nil && x.Color != nil {
+		return *x.Color
 	}
 	return ""
 }
@@ -10851,7 +10873,7 @@ const file_nnx_v1_nnx_proto_rawDesc = "" +
 	"\x0ftext_overridden\x18\x04 \x01(\bR\x0etextOverridden\x12)\n" +
 	"\x10color_overridden\x18\x05 \x01(\bR\x0fcolorOverridden\"K\n" +
 	"\x14TaskLabelAppearances\x123\n" +
-	"\x06values\x18\x01 \x03(\v2\x1b.nnx.v1.TaskLabelAppearanceR\x06values\"\xe4\x04\n" +
+	"\x06values\x18\x01 \x03(\v2\x1b.nnx.v1.TaskLabelAppearanceR\x06values\"\xfa\x04\n" +
 	"\x04Task\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
 	"\n" +
@@ -10871,7 +10893,8 @@ const file_nnx_v1_nnx_proto_rawDesc = "" +
 	"\x18pending_blocker_task_ids\x18\x0e \x03(\tR\x15pendingBlockerTaskIds\x129\n" +
 	"\fblock_labels\x18\x0f \x03(\x0e2\x16.nnx.v1.TaskBlockLabelR\vblockLabels\x12$\n" +
 	"\x04kind\x18\x10 \x01(\x0e2\x10.nnx.v1.TaskKindR\x04kind\x12\x19\n" +
-	"\bgroup_id\x18\x11 \x01(\tR\agroupIdJ\x04\b\x04\x10\x05J\x04\b\x05\x10\x06R\x05scope\"{\n" +
+	"\bgroup_id\x18\x11 \x01(\tR\agroupId\x12\x14\n" +
+	"\x05color\x18\x12 \x01(\tR\x05colorJ\x04\b\x04\x10\x05J\x04\b\x05\x10\x06R\x05scope\"{\n" +
 	"\n" +
 	"Dependency\x12&\n" +
 	"\x0fblocker_task_id\x18\x01 \x01(\tR\rblockerTaskId\x12&\n" +
@@ -11006,19 +11029,21 @@ const file_nnx_v1_nnx_proto_rawDesc = "" +
 	"\x04kind\x18\x06 \x01(\x0e2\x10.nnx.v1.TaskKindR\x04kind\x12\x19\n" +
 	"\bgroup_id\x18\a \x01(\tR\agroupIdJ\x04\b\x03\x10\x04J\x04\b\x04\x10\x05R\x05scope\"6\n" +
 	"\x12CreateTaskResponse\x12 \n" +
-	"\x04task\x18\x01 \x01(\v2\f.nnx.v1.TaskR\x04task\"\xa0\x02\n" +
+	"\x04task\x18\x01 \x01(\v2\f.nnx.v1.TaskR\x04task\"\xc5\x02\n" +
 	"\x11UpdateTaskRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x19\n" +
 	"\x05title\x18\x02 \x01(\tH\x00R\x05title\x88\x01\x01\x12/\n" +
 	"\x06status\x18\x04 \x01(\x0e2\x12.nnx.v1.TaskStatusH\x01R\x06status\x88\x01\x01\x12\x1f\n" +
 	"\bassignee\x18\x05 \x01(\tH\x02R\bassignee\x88\x01\x01\x12)\n" +
 	"\x04kind\x18\x06 \x01(\x0e2\x10.nnx.v1.TaskKindH\x03R\x04kind\x88\x01\x01\x12\x1e\n" +
-	"\bgroup_id\x18\a \x01(\tH\x04R\agroupId\x88\x01\x01B\b\n" +
+	"\bgroup_id\x18\a \x01(\tH\x04R\agroupId\x88\x01\x01\x12\x19\n" +
+	"\x05color\x18\b \x01(\tH\x05R\x05color\x88\x01\x01B\b\n" +
 	"\x06_titleB\t\n" +
 	"\a_statusB\v\n" +
 	"\t_assigneeB\a\n" +
 	"\x05_kindB\v\n" +
-	"\t_group_idJ\x04\b\x03\x10\x04R\x05scope\"6\n" +
+	"\t_group_idB\b\n" +
+	"\x06_colorJ\x04\b\x03\x10\x04R\x05scope\"6\n" +
 	"\x12UpdateTaskResponse\x12 \n" +
 	"\x04task\x18\x01 \x01(\v2\f.nnx.v1.TaskR\x04task\"=\n" +
 	"\x11DeleteTaskRequest\x12\x0e\n" +
@@ -11589,7 +11614,7 @@ const file_nnx_v1_nnx_proto_rawDesc = "" +
 	"\x11BlockedReasonCode\x12#\n" +
 	"\x1fBLOCKED_REASON_CODE_UNSPECIFIED\x10\x00\x122\n" +
 	".BLOCKED_REASON_CODE_DEPENDENCY_DATA_INCOMPLETE\x10\x01\x12+\n" +
-	"'BLOCKED_REASON_CODE_WAITING_FOR_BLOCKER\x10\x03\"\x04\b\x02\x10\x02*\xb8\f\n" +
+	"'BLOCKED_REASON_CODE_WAITING_FOR_BLOCKER\x10\x03\"\x04\b\x02\x10\x02*\xe2\f\n" +
 	"\x0fDomainErrorCode\x12!\n" +
 	"\x1dDOMAIN_ERROR_CODE_UNSPECIFIED\x10\x00\x12.\n" +
 	"*DOMAIN_ERROR_CODE_CROSS_FEATURE_DEPENDENCY\x10\x02\x12\x1b\n" +
@@ -11623,7 +11648,8 @@ const file_nnx_v1_nnx_proto_rawDesc = "" +
 	"#DOMAIN_ERROR_CODE_INVALID_TASK_KIND\x10#\x12/\n" +
 	"+DOMAIN_ERROR_CODE_PULL_REQUEST_ON_WORK_TASK\x10$\x12/\n" +
 	"+DOMAIN_ERROR_CODE_DUPLICATE_TASK_GROUP_NAME\x10%\x12.\n" +
-	"*DOMAIN_ERROR_CODE_INVALID_TASK_GROUP_COLOR\x10&\"\x04\b\n" +
+	"*DOMAIN_ERROR_CODE_INVALID_TASK_GROUP_COLOR\x10&\x12(\n" +
+	"$DOMAIN_ERROR_CODE_INVALID_TASK_COLOR\x10'\"\x04\b\n" +
 	"\x10\n" +
 	"\"\x04\b\r\x10\r\"\x04\b\x0e\x10\x0e\"\x04\b\x13\x10\x13\"\x04\b\x14\x10\x14*\x1eDOMAIN_ERROR_CODE_INVALID_KIND*\x1eDOMAIN_ERROR_CODE_INVALID_SEED*\x1eDOMAIN_ERROR_CODE_INVALID_SLUG*-DOMAIN_ERROR_CODE_PULL_REQUEST_ON_MANUAL_TASK*\xd6\x01\n" +
 	"\x14GithubAuthMethodType\x12'\n" +

@@ -264,3 +264,49 @@ func TestRPCGroupDocuments(t *testing.T) {
 		t.Fatalf("document after group deletion err=%v", err)
 	}
 }
+
+func TestRPCTaskColor(t *testing.T) {
+	ctx := context.Background()
+	client := newTestClient(t)
+	project := newRPCProject(t, ctx, client, "Project")
+	feature, err := client.CreateFeature(ctx, connect.NewRequest(&nnxv1.CreateFeatureRequest{
+		Title: "Feature", ProjectId: project,
+	}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	task, err := client.CreateTask(ctx, connect.NewRequest(&nnxv1.CreateTaskRequest{
+		FeatureId: feature.Msg.GetFeature().GetId(), Title: "Original",
+	}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	taskID := task.Msg.GetTask().GetId()
+	update := func(color, title *string, wantColor string) {
+		t.Helper()
+		result, err := client.UpdateTask(ctx, connect.NewRequest(&nnxv1.UpdateTaskRequest{
+			Id: taskID, Color: color, Title: title,
+		}))
+		if err != nil || result.Msg.GetTask().GetColor() != wantColor {
+			t.Fatalf("updated task=%v err=%v, want color %q", result, err, wantColor)
+		}
+	}
+	update(new("#A1B2C3"), nil, "#a1b2c3")
+	update(nil, new("Renamed"), "#a1b2c3")
+	_, err = client.UpdateTask(ctx, connect.NewRequest(&nnxv1.UpdateTaskRequest{
+		Id: taskID, Title: new("Rejected"), Color: new("red"),
+	}))
+	if connect.CodeOf(err) != connect.CodeInvalidArgument ||
+		errorDetailCode(t, err) != nnxv1.DomainErrorCode_DOMAIN_ERROR_CODE_INVALID_TASK_COLOR {
+		t.Fatalf("invalid color error=%v", err)
+	}
+	snapshot, err := client.GetSnapshot(ctx, connect.NewRequest(&nnxv1.GetSnapshotRequest{}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	tasks := snapshot.Msg.GetSnapshot().GetTasks()
+	if len(tasks) != 1 || tasks[0].GetTitle() != "Renamed" || tasks[0].GetColor() != "#a1b2c3" {
+		t.Fatalf("snapshot tasks=%v", tasks)
+	}
+	update(new(""), nil, "")
+}
