@@ -16,6 +16,7 @@ nnx task update TASK_ID --status completed
 
 ```
       --assignee string   new assignee
+      --color string      task card color (#RRGGBB); pass an empty string to reset
       --group string      task group ID; pass an empty string to clear
   -h, --help              help for update
       --kind string       development or work

@@ -37,7 +37,7 @@ type Service interface {
 		status *domain.TaskStatus,
 		assignee *string,
 		kind *domain.TaskKind,
-		groupID *string,
+		groupID, color *string,
 	) (domain.Task, error)
 	DeleteTask(ctx context.Context, id string, cascade bool) error
 

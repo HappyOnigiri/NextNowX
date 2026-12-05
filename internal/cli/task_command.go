@@ -84,7 +84,7 @@ func (s *state) taskCreateCommand() *cobra.Command {
 }
 
 func (s *state) taskUpdateCommand() *cobra.Command {
-	var title, status, assignee string
+	var title, status, assignee, color string
 	var kind, group string
 	command := &cobra.Command{
 		Use:     "update TASK_ID",
@@ -111,14 +111,13 @@ func (s *state) taskUpdateCommand() *cobra.Command {
 				changedFlag(cmd, "assignee", &assignee),
 				(*domain.TaskKind)(changedFlag(cmd, "kind", &kind)),
 				changedFlag(cmd, "group", &group),
+				changedFlag(cmd, "color", &color),
 			)
 			if err != nil {
 				return err
 			}
-			return s.write(
-				value,
-				renderMessage("%s", taskUpdateMessage(cmd, value.ID, title, status, assignee, kind, group)),
-			)
+			message := taskUpdateMessage(cmd, value.ID, title, status, assignee, kind, group, value.Color)
+			return s.write(value, renderMessage("%s", message))
 		},
 	}
 	command.Flags().StringVar(&title, "title", "", "new title")
@@ -126,6 +125,7 @@ func (s *state) taskUpdateCommand() *cobra.Command {
 	command.Flags().StringVar(&status, "status", "", "not_started, designing, in_progress, completed, or closed")
 	command.Flags().StringVar(&assignee, "assignee", "", "new assignee")
 	command.Flags().StringVar(&group, "group", "", "task group ID; pass an empty string to clear")
+	command.Flags().StringVar(&color, "color", "", "task card color (#RRGGBB); pass an empty string to reset")
 	return command
 }
 
@@ -205,12 +205,12 @@ func (s *state) taskDeleteCommand() *cobra.Command {
 	return command
 }
 
-func taskUpdateMessage(cmd *cobra.Command, taskID, title, status, assignee, kind, group string) string {
-	changes := make([]string, 0, 5)
+func taskUpdateMessage(cmd *cobra.Command, taskID, title, status, assignee, kind, group, color string) string {
+	changes := make([]string, 0, 6)
 	for _, field := range []struct {
 		name  string
 		value string
-	}{{"title", title}, {"status", status}, {"assignee", assignee}, {"kind", kind}, {"group", group}} {
+	}{{"title", title}, {"status", status}, {"assignee", assignee}, {"kind", kind}, {"group", group}, {"color", color}} {
 		if cmd.Flags().Changed(field.name) {
 			changes = append(changes, fmt.Sprintf("%s=%s", field.name, field.value))
 		}

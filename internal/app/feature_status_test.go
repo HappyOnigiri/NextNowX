@@ -188,7 +188,7 @@ func createFeatureWithTasks(
 		}
 		if value.status != domain.TaskStatusNotStarted {
 			status := value.status
-			if _, err := service.UpdateTask(ctx, task.ID, nil, &status, nil, nil, nil); err != nil {
+			if _, err := service.UpdateTask(ctx, task.ID, nil, &status, nil, nil, nil, nil); err != nil {
 				t.Fatal(err)
 			}
 		}

@@ -213,6 +213,7 @@ export const mutations = {
     kind?: TaskKind;
     groupId?: string;
     assignee?: string;
+    color?: string;
   }) => client.updateTask(create(UpdateTaskRequestSchema, input)),
   deleteTask: (id: string) =>
     client.deleteTask(create(DeleteTaskRequestSchema, { id, cascade: true })),

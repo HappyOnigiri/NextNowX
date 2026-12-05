@@ -330,7 +330,7 @@ func (s *Store) GetTask(ctx context.Context, id string) (domain.Task, error) {
 	return domainTask(value, publicFeatureID(ctx, q, value.FeatureID)), nil
 }
 
-func (s *Store) UpdateTask(ctx context.Context, task domain.Task, groupID *string) (domain.Task, error) {
+func (s *Store) UpdateTask(ctx context.Context, task domain.Task, groupID, color *string) (domain.Task, error) {
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
 		return domain.Task{}, err
@@ -349,6 +349,7 @@ func (s *Store) UpdateTask(ctx context.Context, task domain.Task, groupID *strin
 		group = nullString(*groupID)
 	}
 	params := db.UpdateTaskParams{
+		Color:     current.Color,
 		GroupID:   group,
 		Kind:      string(task.Kind),
 		Title:     task.Title,
@@ -357,8 +358,10 @@ func (s *Store) UpdateTask(ctx context.Context, task domain.Task, groupID *strin
 		UpdatedAt: timestamp(s.now()),
 		ID:        current.ID,
 	}
-	value, err := q.
-		UpdateTask(ctx, params)
+	if color != nil {
+		params.Color = *color
+	}
+	value, err := q.UpdateTask(ctx, params)
 	if err != nil {
 		return domain.Task{}, mapNotFound(err, "task", task.ID)
 	}

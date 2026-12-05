@@ -199,3 +199,52 @@ func TestBlackBoxGroupDocumentCommands(t *testing.T) {
 	run("task", "group", "delete", group, "--cascade")
 	requireError("not_found", "document", "get", added.ID)
 }
+
+func TestBlackBoxTaskColor(t *testing.T) {
+	binary := buildCLI(t)
+	path := filepath.Join(t.TempDir(), "task-color.db")
+	run := func(args ...string) json.RawMessage {
+		t.Helper()
+		return runCLIData(t, binary, path, args...)
+	}
+	project := decodeID(t, run("project", "create", "Project"))
+	feature := decodeID(t, run("feature", "create", "Feature", "--project", project))
+	taskID := decodeID(t, run("task", "create", feature, "Original"))
+	assertTask := func(raw json.RawMessage, title, color string) {
+		t.Helper()
+		var result struct {
+			Title string  `json:"title"`
+			Color *string `json:"color"`
+		}
+		if err := json.Unmarshal(raw, &result); err != nil {
+			t.Fatal(err)
+		}
+		if result.Title != title || result.Color == nil || *result.Color != color {
+			t.Fatalf("task = %s, want title %q and color %q", raw, title, color)
+		}
+	}
+	assertTask(run("task", taskID), "Original", "")
+	assertTask(run("task", "update", taskID, "--color", "  #A1B2C3  "), "Original", "#a1b2c3")
+	assertTask(run("task", "update", taskID, "--title", "Renamed"), "Renamed", "#a1b2c3")
+	out := executeCLI(t, binary, "", "--db", path, "task", "update", taskID, "--color", "#A1B2C3")
+	if out.exit != 0 || out.stderr != "" || out.stdout != "Updated task "+taskID+": color=#a1b2c3.\n" {
+		t.Fatalf("task update text = %+v", out)
+	}
+	assertRejected := func(wantCode, flag string) {
+		t.Helper()
+		out := executeCLI(t, binary, "", "--db", path, "--json", "task", "update", taskID, "--title", "Rejected", flag)
+		if out.exit == 0 || out.stdout != "" {
+			t.Fatalf("update output = %+v", out)
+		}
+		if result := decodeFailure(t, []byte(out.stderr), out.stderr); result.ErrorCode != wantCode {
+			t.Fatalf("error code = %q, want %q", result.ErrorCode, wantCode)
+		}
+		assertTask(run("task", taskID), "Renamed", "#a1b2c3")
+	}
+	assertRejected("invalid_task_color", "--color=red")
+	run("feature", "archive", feature)
+	assertRejected("archived_read_only", "--color=")
+	run("feature", "unarchive", feature)
+	assertTask(run("task", "update", taskID, "--color="), "Renamed", "")
+	assertTask(run("task", taskID), "Renamed", "")
+}

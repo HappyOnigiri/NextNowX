@@ -119,6 +119,7 @@ func rpcError(err error) error {
 		domain.DomainErrorCodeInvalidConfig,
 		domain.DomainErrorCodeInvalidPromptTemplate,
 		domain.DomainErrorCodeInvalidTaskGroupColor,
+		domain.DomainErrorCodeInvalidTaskColor,
 		domain.DomainErrorCodeInvalidTaskLabel:
 		code = connect.CodeInvalidArgument
 	case domain.DomainErrorCodeNotFound:
@@ -318,6 +319,7 @@ func (h *Handler) UpdateTask(
 		assigneePointer,
 		kind,
 		req.Msg.GroupId,
+		req.Msg.Color,
 	)
 	if err != nil {
 		return nil, rpcError(err)

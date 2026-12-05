@@ -101,7 +101,7 @@ SELECT * FROM tasks WHERE feature_id=? ORDER BY created_at, id;
 
 -- name: UpdateTask :one
 UPDATE tasks SET title=?, status=?, assignee=?, updated_at=?, kind=?,
-  group_id=?
+  group_id=?, color=?
 WHERE id=? RETURNING *;
 
 -- name: DeleteTask :exec

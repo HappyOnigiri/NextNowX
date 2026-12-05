@@ -46,7 +46,7 @@ type Repository interface {
 		groupID string,
 	) (domain.Task, error)
 	GetTask(ctx context.Context, id string) (domain.Task, error)
-	UpdateTask(ctx context.Context, task domain.Task, groupID *string) (domain.Task, error)
+	UpdateTask(ctx context.Context, task domain.Task, groupID, color *string) (domain.Task, error)
 	DeleteTask(ctx context.Context, id string, cascade bool) error
 
 	GetImplementationPlan(ctx context.Context, taskID string) (domain.Document, error)
@@ -355,7 +355,7 @@ func (s *Service) UpdateTask(
 	status *domain.TaskStatus,
 	assignee *string,
 	kind *domain.TaskKind,
-	groupID *string,
+	groupID, color *string,
 ) (domain.Task, error) {
 	task, err := s.repository.GetTask(ctx, id)
 	if err != nil {
@@ -415,7 +415,14 @@ func (s *Service) UpdateTask(
 			}
 		}
 	}
-	return s.repository.UpdateTask(ctx, task, groupID)
+	if color != nil {
+		normalized, err := domain.NormalizeHexColor(*color)
+		if err != nil {
+			return domain.Task{}, domain.NewError(domain.DomainErrorCodeInvalidTaskColor, "%v", err)
+		}
+		color = &normalized
+	}
+	return s.repository.UpdateTask(ctx, task, groupID, color)
 }
 
 func (s *Service) DeleteTask(ctx context.Context, id string, cascade bool) error {

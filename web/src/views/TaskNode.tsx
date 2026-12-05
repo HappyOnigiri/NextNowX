@@ -20,6 +20,7 @@ import { CopyableIdentifier } from "./CopyableIdentifier";
 import { EntityIcon } from "./EntityIcon";
 import { IconButton } from "./IconButton";
 import { PullRequestFlags } from "./PullRequestFlags";
+import { taskCardColors } from "./taskCardColors";
 import { TaskGroupRow } from "./TaskGroupRow";
 import { TaskKindLabel } from "./TaskKindLabel";
 import { TaskPromptCopyButton } from "./TaskPromptCopyButton";
@@ -44,6 +45,7 @@ const emptyPorts: TaskNodePort[] = [];
 interface TaskNodeData extends Record<string, unknown> {
   title: string;
   compact?: boolean;
+  color: string;
   assignee: string;
   state: TaskDisplayState;
   kind?: TaskKind;
@@ -225,6 +227,7 @@ export function TaskNode({
   return (
     <div
       className={`task-node state-${taskDisplayStateToken(data.state)} ${data.dormant ? "is-dormant" : ""} ${data.blocked ? "is-dependency-blocked" : ""} ${selected ? "is-selected" : ""}`}
+      style={taskCardColors(data.color)}
     >
       <Handle
         type="target"

@@ -1,4 +1,4 @@
-import { Check, Trash2, X } from "lucide-react";
+import { Trash2, X } from "lucide-react";
 import {
   useEffect,
   useId,
@@ -12,6 +12,7 @@ import { useTranslation } from "react-i18next";
 import { mutations } from "../api";
 import type { TaskGroup } from "../gen/nnx/v1/nnx_pb";
 import { useDomainMutation } from "../hooks";
+import { CardColorPalette } from "./CardColorPalette";
 import { ConfirmationDialog } from "./ConfirmationDialog";
 import type { GroupAction } from "./GraphTaskGroups";
 import { IconButton } from "./IconButton";
@@ -20,19 +21,8 @@ import { MutationError } from "./MutationError";
 import { DocumentRow } from "./TaskInspectorReferences";
 import type { TaskNodeDocument } from "./TaskNode";
 import { DiscardChangesDialog, SaveButton } from "./UnsavedChanges";
-import { taskGroupColors } from "./taskGroupColors";
 import { useCloseOnEscape } from "./useCloseOnEscape";
 import { useDialogFocusTrap } from "./useDialogFocusTrap";
-
-const cardColorPalette = [
-  { name: "slate", value: "#64748b" },
-  { name: "blue", value: "#3b82f6" },
-  { name: "teal", value: "#14b8a6" },
-  { name: "lime", value: "#65a30d" },
-  { name: "amber", value: "#d97706" },
-  { name: "purple", value: "#8b5cf6" },
-  { name: "pink", value: "#db2777" },
-] as const;
 
 export function TaskGroupDialog({
   featureId,
@@ -97,7 +87,7 @@ export function TaskGroupDialog({
               disabled={save.isPending}
             />
             {group && (
-              <TaskGroupColorPalette
+              <CardColorPalette
                 color={color}
                 savedColor={group.color}
                 onChange={setColor}
@@ -214,63 +204,6 @@ function TaskGroupFields({
         </p>
       )}
     </>
-  );
-}
-
-function TaskGroupColorPalette({
-  color,
-  savedColor,
-  onChange,
-  disabled,
-}: {
-  color: string;
-  savedColor: string;
-  onChange: (color: string) => void;
-  disabled: boolean;
-}) {
-  const { t } = useTranslation();
-  const name = useId();
-  const options: { label: string; value: string }[] = [
-    { label: t("taskGroups.defaultColor"), value: "" },
-    ...cardColorPalette.map(({ name, value }) => ({
-      label: t(`taskGroups.paletteColors.${name}`),
-      value,
-    })),
-  ];
-  if (savedColor && !options.some(({ value }) => value === savedColor)) {
-    options.push({
-      label: t("taskGroups.savedColor", { color: savedColor }),
-      value: savedColor,
-    });
-  }
-
-  return (
-    <fieldset className="task-group-color-palette" disabled={disabled}>
-      <legend>{t("taskGroups.cardColor")}</legend>
-      <div className="task-group-color-options">
-        {options.map(({ label, value }) => (
-          <label key={value} title={label}>
-            <input
-              type="radio"
-              name={name}
-              aria-label={label}
-              value={value}
-              checked={color === value}
-              onChange={() => {
-                onChange(value);
-              }}
-            />
-            <span
-              className="task-group-color-swatch"
-              style={taskGroupColors(value)}
-            >
-              <Check size={14} aria-hidden="true" />
-              {value === "" && label}
-            </span>
-          </label>
-        ))}
-      </div>
-    </fieldset>
   );
 }
 

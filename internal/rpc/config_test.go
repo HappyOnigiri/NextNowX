@@ -324,7 +324,7 @@ func (noopRepository) GetTask(context.Context, string) (domain.Task, error) {
 	return domain.Task{}, errors.New("not implemented")
 }
 
-func (noopRepository) UpdateTask(context.Context, domain.Task, *string) (domain.Task, error) {
+func (noopRepository) UpdateTask(context.Context, domain.Task, *string, *string) (domain.Task, error) {
 	return domain.Task{}, errors.New("not implemented")
 }
 

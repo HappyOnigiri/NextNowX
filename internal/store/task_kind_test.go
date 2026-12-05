@@ -76,7 +76,7 @@ func TestWorkTaskManualLifecycleAndKindChanges(t *testing.T) {
 		domain.TaskStatusCompleted,
 		domain.TaskStatusClosed,
 	} {
-		updated, err := service.UpdateTask(ctx, task.ID, nil, &status, nil, nil, nil)
+		updated, err := service.UpdateTask(ctx, task.ID, nil, &status, nil, nil, nil, nil)
 		if err != nil || updated.Status != status || updated.Kind != domain.TaskKindWork {
 			t.Fatalf("updated=%+v err=%v", updated, err)
 		}
@@ -89,7 +89,7 @@ func TestWorkTaskManualLifecycleAndKindChanges(t *testing.T) {
 		}
 	}
 	designing := domain.TaskStatusDesigning
-	if _, err := service.UpdateTask(ctx, task.ID, nil, &designing, nil, nil, nil); domain.ErrorCode(
+	if _, err := service.UpdateTask(ctx, task.ID, nil, &designing, nil, nil, nil, nil); domain.ErrorCode(
 		err,
 	) != domain.DomainErrorCodeInvalidStatus {
 		t.Fatalf("designing err=%v", err)
@@ -104,26 +104,26 @@ func TestWorkTaskManualLifecycleAndKindChanges(t *testing.T) {
 		t.Fatalf("attach err=%v", err)
 	}
 	development := domain.TaskKindDevelopment
-	if _, err := service.UpdateTask(ctx, task.ID, nil, &designing, nil, &development, nil); err != nil {
+	if _, err := service.UpdateTask(ctx, task.ID, nil, &designing, nil, &development, nil, nil); err != nil {
 		t.Fatal(err)
 	}
 	work := domain.TaskKindWork
-	if _, err := service.UpdateTask(ctx, task.ID, nil, nil, nil, &work, nil); domain.ErrorCode(
+	if _, err := service.UpdateTask(ctx, task.ID, nil, nil, nil, &work, nil, nil); domain.ErrorCode(
 		err,
 	) != domain.DomainErrorCodeInvalidStatus {
 		t.Fatalf("kind err=%v", err)
 	}
 	notStarted := domain.TaskStatusNotStarted
-	if _, err := service.UpdateTask(ctx, task.ID, nil, &notStarted, nil, &work, nil); err != nil {
+	if _, err := service.UpdateTask(ctx, task.ID, nil, &notStarted, nil, &work, nil, nil); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := service.UpdateTask(ctx, task.ID, nil, nil, nil, &development, nil); err != nil {
+	if _, err := service.UpdateTask(ctx, task.ID, nil, nil, nil, &development, nil, nil); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := service.AttachPullRequest(ctx, task.ID, "https://github.com/acme/api/pull/1"); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := service.UpdateTask(ctx, task.ID, nil, nil, nil, &work, nil); domain.ErrorCode(
+	if _, err := service.UpdateTask(ctx, task.ID, nil, nil, nil, &work, nil, nil); domain.ErrorCode(
 		err,
 	) != domain.DomainErrorCodePullRequestOnWorkTask {
 		t.Fatalf("linked kind err=%v", err)
@@ -131,7 +131,7 @@ func TestWorkTaskManualLifecycleAndKindChanges(t *testing.T) {
 	if err := service.DetachPullRequest(ctx, task.ID); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := service.UpdateTask(ctx, task.ID, nil, nil, nil, &work, nil); err != nil {
+	if _, err := service.UpdateTask(ctx, task.ID, nil, nil, nil, &work, nil, nil); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -153,7 +153,7 @@ func TestInvalidTaskKindsAreRejected(t *testing.T) {
 	if err != nil || task.Kind != domain.TaskKindDevelopment {
 		t.Fatalf("default=%+v err=%v", task, err)
 	}
-	if _, err := service.UpdateTask(ctx, task.ID, nil, nil, nil, &invalid, nil); domain.ErrorCode(
+	if _, err := service.UpdateTask(ctx, task.ID, nil, nil, nil, &invalid, nil, nil); domain.ErrorCode(
 		err,
 	) != domain.DomainErrorCodeInvalidTaskKind {
 		t.Fatalf("update err=%v", err)

@@ -1,0 +1,70 @@
+.card-color-palette {
+  min-inline-size: 0;
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+}
+
+.card-color-palette legend {
+  margin-bottom: 6px;
+  padding: 0;
+  color: var(--text-2);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+
+.card-color-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.card-color-options label {
+  position: relative;
+  margin: 0;
+  cursor: pointer;
+}
+
+.card-color-options input {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.card-color-swatch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 32px;
+  min-height: 36px;
+  padding-inline: 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.card-color-swatch svg {
+  visibility: hidden;
+}
+
+.card-color-options input:checked + .card-color-swatch svg {
+  visibility: visible;
+}
+
+.card-color-options input:focus-visible + .card-color-swatch {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.card-color-palette:disabled .card-color-options {
+  opacity: 0.6;
+}
+
+.card-color-palette:disabled label {
+  cursor: default;
+}

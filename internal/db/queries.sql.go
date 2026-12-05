@@ -299,7 +299,7 @@ func (q *Queries) CreateProject(ctx context.Context, arg CreateProjectParams) (P
 
 const createTask = `-- name: CreateTask :one
 INSERT INTO tasks (id, public_id, feature_id, title, status, assignee, created_at, updated_at, kind, group_id)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id, feature_id, title, status, assignee, created_at, updated_at, public_id, kind, group_id
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id, feature_id, title, status, assignee, created_at, updated_at, public_id, kind, group_id, color
 `
 
 type CreateTaskParams struct {
@@ -340,6 +340,7 @@ func (q *Queries) CreateTask(ctx context.Context, arg CreateTaskParams) (Task, e
 		&i.PublicID,
 		&i.Kind,
 		&i.GroupID,
+		&i.Color,
 	)
 	return i, err
 }
@@ -764,7 +765,7 @@ func (q *Queries) GetPullRequestByTask(ctx context.Context, taskID string) (Pull
 }
 
 const getTask = `-- name: GetTask :one
-SELECT id, feature_id, title, status, assignee, created_at, updated_at, public_id, kind, group_id FROM tasks WHERE id=?
+SELECT id, feature_id, title, status, assignee, created_at, updated_at, public_id, kind, group_id, color FROM tasks WHERE id=?
 `
 
 func (q *Queries) GetTask(ctx context.Context, id string) (Task, error) {
@@ -781,12 +782,13 @@ func (q *Queries) GetTask(ctx context.Context, id string) (Task, error) {
 		&i.PublicID,
 		&i.Kind,
 		&i.GroupID,
+		&i.Color,
 	)
 	return i, err
 }
 
 const getTaskByPublicID = `-- name: GetTaskByPublicID :one
-SELECT id, feature_id, title, status, assignee, created_at, updated_at, public_id, kind, group_id FROM tasks WHERE public_id=?
+SELECT id, feature_id, title, status, assignee, created_at, updated_at, public_id, kind, group_id, color FROM tasks WHERE public_id=?
 `
 
 func (q *Queries) GetTaskByPublicID(ctx context.Context, publicID string) (Task, error) {
@@ -803,6 +805,7 @@ func (q *Queries) GetTaskByPublicID(ctx context.Context, publicID string) (Task,
 		&i.PublicID,
 		&i.Kind,
 		&i.GroupID,
+		&i.Color,
 	)
 	return i, err
 }
@@ -1230,7 +1233,7 @@ func (q *Queries) ListTaskGroups(ctx context.Context) ([]TaskGroup, error) {
 }
 
 const listTasks = `-- name: ListTasks :many
-SELECT id, feature_id, title, status, assignee, created_at, updated_at, public_id, kind, group_id FROM tasks ORDER BY created_at, id
+SELECT id, feature_id, title, status, assignee, created_at, updated_at, public_id, kind, group_id, color FROM tasks ORDER BY created_at, id
 `
 
 func (q *Queries) ListTasks(ctx context.Context) ([]Task, error) {
@@ -1253,6 +1256,7 @@ func (q *Queries) ListTasks(ctx context.Context) ([]Task, error) {
 			&i.PublicID,
 			&i.Kind,
 			&i.GroupID,
+			&i.Color,
 		); err != nil {
 			return nil, err
 		}
@@ -1268,7 +1272,7 @@ func (q *Queries) ListTasks(ctx context.Context) ([]Task, error) {
 }
 
 const listTasksByFeature = `-- name: ListTasksByFeature :many
-SELECT id, feature_id, title, status, assignee, created_at, updated_at, public_id, kind, group_id FROM tasks WHERE feature_id=? ORDER BY created_at, id
+SELECT id, feature_id, title, status, assignee, created_at, updated_at, public_id, kind, group_id, color FROM tasks WHERE feature_id=? ORDER BY created_at, id
 `
 
 func (q *Queries) ListTasksByFeature(ctx context.Context, featureID string) ([]Task, error) {
@@ -1291,6 +1295,7 @@ func (q *Queries) ListTasksByFeature(ctx context.Context, featureID string) ([]T
 			&i.PublicID,
 			&i.Kind,
 			&i.GroupID,
+			&i.Color,
 		); err != nil {
 			return nil, err
 		}
@@ -1517,8 +1522,8 @@ func (q *Queries) UpdateProject(ctx context.Context, arg UpdateProjectParams) (P
 
 const updateTask = `-- name: UpdateTask :one
 UPDATE tasks SET title=?, status=?, assignee=?, updated_at=?, kind=?,
-  group_id=?
-WHERE id=? RETURNING id, feature_id, title, status, assignee, created_at, updated_at, public_id, kind, group_id
+  group_id=?, color=?
+WHERE id=? RETURNING id, feature_id, title, status, assignee, created_at, updated_at, public_id, kind, group_id, color
 `
 
 type UpdateTaskParams struct {
@@ -1528,6 +1533,7 @@ type UpdateTaskParams struct {
 	UpdatedAt string         `json:"updated_at"`
 	Kind      string         `json:"kind"`
 	GroupID   sql.NullString `json:"group_id"`
+	Color     string         `json:"color"`
 	ID        string         `json:"id"`
 }
 
@@ -1539,6 +1545,7 @@ func (q *Queries) UpdateTask(ctx context.Context, arg UpdateTaskParams) (Task, e
 		arg.UpdatedAt,
 		arg.Kind,
 		arg.GroupID,
+		arg.Color,
 		arg.ID,
 	)
 	var i Task
@@ -1553,6 +1560,7 @@ func (q *Queries) UpdateTask(ctx context.Context, arg UpdateTaskParams) (Task, e
 		&i.PublicID,
 		&i.Kind,
 		&i.GroupID,
+		&i.Color,
 	)
 	return i, err
 }

@@ -340,7 +340,7 @@ func (s *Service) createDemoTasks(
 		}
 		if value.status != domain.TaskStatusNotStarted {
 			status := value.status
-			task, err = s.UpdateTask(ctx, task.ID, nil, &status, nil, nil, nil)
+			task, err = s.UpdateTask(ctx, task.ID, nil, &status, nil, nil, nil, nil)
 			if err != nil {
 				return nil, err
 			}

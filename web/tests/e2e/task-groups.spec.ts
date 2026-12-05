@@ -687,3 +687,113 @@ test("attaches a group reference and opens it from the group card", async ({
     page.getByRole("button", { name: "Edit Plan the rollout" }),
   ).toBeVisible();
 });
+
+test("shows a saved task color on individual cards in the graph, search, and dashboard", async ({
+  page,
+}) => {
+  const title = `Colored task ${crypto.randomUUID().slice(0, 8)}`;
+  await createFeature(page, title);
+  const featureURL = page.url();
+  await addTask(page, title);
+  await settleGraph(page);
+  const node = page.locator(".task-node").filter({ hasText: title });
+  const inspector = await openInspector(page, title);
+  const save = inspector.getByRole("button", { name: "Save task" });
+  const palette = inspector.getByRole("group", { name: "Card color" });
+  const blue = palette.getByRole("radio", { name: "Blue", exact: true });
+
+  await expect(palette.getByRole("radio", { name: "Default" })).toBeChecked();
+  await blue.check();
+  await expect(save).toBeEnabled();
+  await expect(node).not.toHaveAttribute("style", /#3b82f6/);
+  await inspector.getByRole("button", { name: "Close inspector" }).click();
+  await page.getByRole("button", { name: "Discard", exact: true }).click();
+  await expect(node).not.toHaveAttribute("style", /#3b82f6/);
+
+  await openInspector(page, title);
+  await blue.check();
+  await save.click();
+  await expect(save).toBeDisabled();
+  await expect(node).toHaveAttribute("style", /#3b82f6/);
+  await page.reload();
+  await settleGraph(page);
+  await expect(node).toHaveAttribute("style", /#3b82f6/);
+
+  for (const scheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme: scheme });
+    await expect(node).toHaveCSS("background-color", /color\(srgb/);
+    await expect(node.getByText(title, { exact: true })).toBeVisible();
+    await expect(node.locator(".status-badge")).toBeVisible();
+  }
+
+  const search = `/tasks?${new URLSearchParams({ q: title })}`;
+  const card = page.locator(".task-card").filter({ hasText: title });
+  await page.goto(search);
+  await expect(card).toHaveAttribute("style", /#3b82f6/);
+  await page.goto("/");
+  await expect(card).toHaveAttribute("style", /#3b82f6/);
+
+  await page.goto(featureURL);
+  await settleGraph(page);
+  const group = "Colored task group";
+  await groupTask(page, title, group);
+  await expect(
+    page.locator(".graph-group-row").filter({ hasText: title }),
+  ).not.toHaveAttribute("style", /#3b82f6/);
+  await page
+    .locator(".graph-task-group")
+    .getByRole("link", { name: group })
+    .click();
+  await expect(node).toHaveAttribute("style", /#3b82f6/);
+  await openInspector(page, title);
+  await palette.getByRole("radio", { name: "Default" }).check();
+  await save.click();
+  await expect(save).toBeDisabled();
+  await expect(node).not.toHaveAttribute("style", /#3b82f6/);
+  await inspector.getByRole("button", { name: "Close inspector" }).click();
+
+  await page.goto(featureURL);
+  const blocker = "Collect color feedback";
+  await addTask(page, blocker);
+  await settleGraph(page);
+  const stage = page.locator(".graph-stage");
+  const id = await graphTaskId(stage, title);
+  const dependency = await page.request.post(
+    "/nnx.v1.NNXService/AddDependency",
+    {
+      headers: { "Connect-Protocol-Version": "1" },
+      data: {
+        blockerTaskId: await graphTaskId(stage, blocker),
+        blockedTaskId: id,
+      },
+    },
+  );
+  expect(dependency.ok()).toBe(true);
+  const custom = "#a1b2c3";
+  const update = await page.request.post("/nnx.v1.NNXService/UpdateTask", {
+    headers: { "Connect-Protocol-Version": "1" },
+    data: { id, color: custom },
+  });
+  expect(update.ok()).toBe(true);
+
+  await page.reload();
+  await page
+    .locator(".graph-task-group")
+    .getByRole("link", { name: group })
+    .click();
+  await settleGraph(page);
+  await expect(node).toHaveCSS("box-shadow", "none");
+  for (const scheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme: scheme });
+    const border = await node.evaluate((element) => {
+      const style = getComputedStyle(element, "::after");
+      return { color: style.borderTopColor, mask: style.maskImage };
+    });
+    expect(border.color).toContain("color(srgb");
+    expect(border.mask).toContain("repeating-linear-gradient");
+  }
+  await openInspector(page, title);
+  await expect(
+    palette.getByRole("radio", { name: `Saved color (${custom})` }),
+  ).toBeChecked();
+});

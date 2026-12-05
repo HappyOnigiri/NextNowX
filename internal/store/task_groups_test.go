@@ -81,7 +81,7 @@ func TestTaskGroupColorMigrationPreservesExistingGroup(t *testing.T) {
 	snapshot, err := database.Snapshot(ctx)
 	want := domain.TaskGroup{ID: "G-1", FeatureID: "F-1", Name: "Existing group"}
 	if err != nil || len(snapshot.TaskGroups) != 1 || snapshot.TaskGroups[0] != want ||
-		len(snapshot.Tasks) != 1 || snapshot.Tasks[0].GroupID != want.ID {
+		len(snapshot.Tasks) != 1 || snapshot.Tasks[0].GroupID != want.ID || snapshot.Tasks[0].Color != "" {
 		t.Fatalf("snapshot=%+v err=%v", snapshot, err)
 	}
 }
@@ -126,7 +126,7 @@ func TestTaskGroupsFollowFeatureAndProjectCascade(t *testing.T) {
 	}
 }
 
-func TestTaskUpdateWithoutGroupPreservesCurrentMembership(t *testing.T) {
+func TestTaskUpdatePreservesOmittedGroupAndColor(t *testing.T) {
 	database, service := openTestService(t)
 	ctx := context.Background()
 	feature, err := createFeature(ctx, service, "Feature", "")
@@ -144,9 +144,12 @@ func TestTaskUpdateWithoutGroupPreservesCurrentMembership(t *testing.T) {
 	if err := service.DeleteTaskGroup(ctx, group.ID, false); err != nil {
 		t.Fatal(err)
 	}
+	if _, err := service.UpdateTask(ctx, task.ID, nil, nil, nil, nil, nil, new("#a1b2c3")); err != nil {
+		t.Fatal(err)
+	}
 	task.Title = "Renamed task"
-	updated, err := database.UpdateTask(ctx, task, nil)
-	if err != nil || updated.GroupID != "" || updated.Title != task.Title {
+	updated, err := database.UpdateTask(ctx, task, nil, nil)
+	if err != nil || updated.GroupID != "" || updated.Title != task.Title || updated.Color != "#a1b2c3" {
 		t.Fatalf("updated task=%+v err=%v", updated, err)
 	}
 }

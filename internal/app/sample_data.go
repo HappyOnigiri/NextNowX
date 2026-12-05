@@ -99,7 +99,7 @@ func (s *Service) seedSampleGraph(ctx context.Context, projectID string, text sa
 			}
 		}
 		if status := sampleTaskStatuses[index]; status != domain.TaskStatusNotStarted {
-			if task, err = s.UpdateTask(ctx, task.ID, nil, &status, nil, nil, nil); err != nil {
+			if task, err = s.UpdateTask(ctx, task.ID, nil, &status, nil, nil, nil, nil); err != nil {
 				return err
 			}
 		}

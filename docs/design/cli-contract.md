@@ -31,6 +31,10 @@ JSON の `status`・`display_state`・`block_labels` は安定値を保つ。
 
 task の JSON は種類を `kind`（`development` または `work`）で返す。`task create` の `--kind` は省略すると `development`、`task update` では省略すると種類を維持する。
 
+`task update --color` はタスクカードの色を更新する。
+`--color` を省略すると現在の色を維持し、`--color=` を指定すると既定色に戻る。
+タスクの JSON は色を小文字の `#rrggbb` 形式の `color` で返し、既定色は空文字列で表す。
+
 タスクグループには `G-<number>` 形式の公開 ID があり、`task group create`・`list`・`rename`・`update`・`delete` で扱う。
 `task group update GROUP_ID` には `--name` と `--color` の少なくとも一方を指定する。省略した項目は現在の値を維持し、両方を指定すると同時に更新する。
 `--color=` を指定すると既定色に戻る。`task group update --json` は更新後のグループを返す。

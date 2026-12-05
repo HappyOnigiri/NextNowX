@@ -8,6 +8,7 @@ import { isDependencyBlockedTask, isDormantTask } from "../task-attention";
 import { CopyableIdentifier } from "./CopyableIdentifier";
 import { EntityIcon, type EntityKind } from "./EntityIcon";
 import { PullRequestFlags } from "./PullRequestFlags";
+import { taskCardColors } from "./taskCardColors";
 import { TaskKindLabel } from "./TaskKindLabel";
 import { TaskPromptCopyButton } from "./TaskPromptCopyButton";
 import { TaskBlockLabels, TaskStatusBadge } from "./TaskStateBadges";
@@ -37,6 +38,7 @@ export function TaskCard({
   return (
     <li
       className={`task-card ${dormant ? "is-dormant" : ""} ${blocked ? "is-dependency-blocked" : ""}`}
+      style={taskCardColors(task.color)}
     >
       <div>
         <p className="task-card-title">

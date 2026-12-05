@@ -138,6 +138,7 @@ function buildRawNodes({
         height: nodeHeight,
         data: {
           title: task.title,
+          color: task.color,
           assignee: task.assignee,
           state: task.displayState,
           kind: task.kind,
