@@ -189,8 +189,73 @@
 
 .nav-tree-row {
   display: grid;
-  grid-template-columns: 22px minmax(0, 1fr);
+  grid-template-columns: 22px minmax(0, 1fr) auto;
   align-items: center;
+}
+
+.nav-tree-feature-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.nav-tree-grip {
+  display: grid;
+  width: 24px;
+  height: 28px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-3);
+  cursor: grab;
+  touch-action: none;
+}
+
+.nav-tree-grip:hover,
+.nav-tree-grip[aria-pressed="true"] {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+[data-tree-id] {
+  position: relative;
+}
+
+[data-dragging] > :first-child {
+  opacity: 0.5;
+}
+
+[data-dragging] > :first-child > .nav-tree-grip {
+  cursor: grabbing;
+}
+
+[data-drop-edge]::after {
+  position: absolute;
+  z-index: 1;
+  inset-inline: 0;
+  height: 2px;
+  background: var(--accent);
+  content: "";
+  pointer-events: none;
+}
+
+[data-drop-edge="before"]::after {
+  top: 0;
+}
+
+[data-drop-edge="after"]::after {
+  bottom: 0;
+}
+
+.nav-tree-announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .nav-tree-toggle {

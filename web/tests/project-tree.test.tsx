@@ -169,4 +169,94 @@ describe("ProjectTree", () => {
     );
     expect(stored()).toEqual(["P-1", "P-2"]);
   });
+
+  it("drops at the indicated position and clears the indicator on cancellation", () => {
+    const { container, unmount } = render(tree());
+    const grip = screen.getByRole("button", {
+      name: "Reorder Delivery platform",
+    });
+    const target = screen.getByRole("link", { name: /Search revamp/ });
+    const hitTest = vi.fn().mockReturnValue(target);
+    Object.defineProperty(document, "elementFromPoint", {
+      configurable: true,
+      value: hitTest,
+    });
+    const start = { pointerId: 1, button: 0, clientY: 0 };
+    const end = { pointerId: 1, clientY: 20 };
+    try {
+      fireEvent.pointerDown(grip, start);
+      fireEvent.pointerMove(grip, end);
+      expect(
+        container.querySelector("[data-drop-edge='after']"),
+      ).toHaveAttribute("data-tree-id", "P-2");
+      fireEvent.pointerCancel(grip, end);
+      expect(container.querySelector("[data-drop-edge]")).toBeNull();
+      expect(localStorage.getItem(webUISettingsKey)).toBeNull();
+
+      fireEvent.pointerDown(grip, start);
+      fireEvent.pointerMove(grip, end);
+      fireEvent.pointerUp(grip, end);
+      fireEvent.click(grip, { detail: 1 });
+      expect(grip).toHaveAttribute("aria-pressed", "false");
+      expect(container.querySelector(".project-link")).toHaveTextContent(
+        "Search revamp",
+      );
+      expect(container.querySelector("[data-drop-edge]")).toBeNull();
+    } finally {
+      Reflect.deleteProperty(document, "elementFromPoint");
+    }
+
+    unmount();
+    const restored = render(tree());
+    expect(restored.container.querySelector(".project-link")).toHaveTextContent(
+      "Search revamp",
+    );
+  });
+
+  it("moves a feature with the keyboard and keeps saved positions for hidden features", () => {
+    const later = makeFeature({
+      id: "F-5",
+      title: "Returns",
+      projectId: "P-1",
+    });
+    const allFeatures = [...features, later];
+    localStorage.setItem(
+      webUISettingsKey,
+      JSON.stringify({ sidebarOrder: { "P-1": ["F-1", "F-2", "F-5"] } }),
+    );
+    const { container, rerender } = render(
+      <ProjectTree
+        headingId="heading"
+        projects={projects}
+        features={allFeatures}
+      />,
+    );
+    const grip = screen.getByRole("button", { name: "Reorder Returns" });
+    fireEvent.click(grip);
+    fireEvent.keyDown(grip, { key: "ArrowUp" });
+    expect(grip).toHaveFocus();
+    expect(
+      screen.getByText("Returns moved to position 1 of 2."),
+    ).toBeInTheDocument();
+    fireEvent.blur(grip);
+    expect(grip).toHaveAttribute("aria-pressed", "false");
+
+    rerender(
+      <ProjectTree
+        headingId="heading"
+        projects={projects}
+        features={allFeatures.map((feature) =>
+          feature.id === "F-2"
+            ? { ...feature, archived: false, readOnly: false }
+            : feature,
+        )}
+      />,
+    );
+    expect(
+      Array.from(
+        container.querySelectorAll("#nav-tree-children-P-1 .feature-link span"),
+        (label) => label.textContent,
+      ),
+    ).toEqual(["Returns", "Legacy checkout", "Checkout"]);
+  });
 });

@@ -89,6 +89,70 @@ test("gives the sidebar project title the whole row", async ({ page }) => {
   expect(clipped).toBeLessThanOrEqual(0);
 });
 
+test("reorders sidebar projects and features and remembers the order", async ({
+  page,
+}) => {
+  const title = `E2E sidebar ${crypto.randomUUID()}`;
+  await createProject(page, title);
+  const sidebar = page.getByRole("navigation", {
+    name: "Next Now X navigation",
+  });
+  const project = sidebar.getByRole("button", { name: `Reorder ${title}` });
+  const delivery = sidebar.getByRole("button", {
+    name: "Reorder Delivery platform",
+  });
+  const showcase = sidebar.getByRole("button", {
+    name: "Reorder Delivery control showcase",
+  });
+  const paused = sidebar.getByRole("button", {
+    name: "Reorder Paused rollout",
+  });
+  const projectTitles = sidebar.locator(".project-link span").filter({
+    hasText: new RegExp(`Delivery platform|${title}`),
+  });
+  const featureTitles = sidebar
+    .locator(".nav-tree-feature-row .feature-link span")
+    .filter({
+      hasText: /^(Delivery control showcase|Paused rollout)$/,
+    });
+
+  await expect(projectTitles).toHaveText([title, "Delivery platform"]);
+  await project.dragTo(delivery, { targetPosition: { x: 12, y: 24 } });
+  await expect(projectTitles).toHaveText(["Delivery platform", title]);
+
+  await expect(featureTitles).toHaveText([
+    "Paused rollout",
+    "Delivery control showcase",
+  ]);
+  await showcase.dragTo(paused, { targetPosition: { x: 12, y: 3 } });
+  await expect(featureTitles).toHaveText([
+    "Delivery control showcase",
+    "Paused rollout",
+  ]);
+  await showcase.dragTo(project);
+  await expect(featureTitles).toHaveText([
+    "Delivery control showcase",
+    "Paused rollout",
+  ]);
+
+  await page.reload();
+  await expect(projectTitles).toHaveText(["Delivery platform", title]);
+  await expect(featureTitles).toHaveText([
+    "Delivery control showcase",
+    "Paused rollout",
+  ]);
+
+  await showcase.press("Enter");
+  await showcase.press("ArrowDown");
+  await expect(showcase).toBeFocused();
+  await expect(featureTitles).toHaveText([
+    "Paused rollout",
+    "Delivery control showcase",
+  ]);
+  await showcase.press("Escape");
+  await expect(showcase).toHaveAttribute("aria-pressed", "false");
+});
+
 test("archives a project and makes its feature read-only", async ({ page }) => {
   const title = `E2E project ${crypto.randomUUID()}`;
   await createProject(page, title);
