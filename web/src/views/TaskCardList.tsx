@@ -55,6 +55,7 @@ export function TaskCardList({
                     state={task.displayState}
                     kind={task.kind}
                     appearances={feature?.taskLabelAppearances}
+                    blockLabels={task.blockLabels}
                     title={task.title}
                     featureId={task.featureId}
                     taskId={task.id}

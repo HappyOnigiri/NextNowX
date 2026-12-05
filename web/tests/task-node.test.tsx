@@ -64,7 +64,7 @@ describe("TaskNode", () => {
         state: TaskDisplayState.IN_REVIEW,
         dormant: false,
         blocked: false,
-        blockLabels: [TaskBlockLabel.CONFLICT],
+        blockLabels: [TaskBlockLabel.CONFLICT, TaskBlockLabel.CI_FAILED],
         hasImplementationPlan: true,
         stale: true,
         syncError: "",
@@ -184,6 +184,11 @@ describe("TaskNode", () => {
     expect(
       container.querySelector(".graph-group-row .status-badge"),
     ).toBeInTheDocument();
+    const conflictIcon = screen.getByRole("img", { name: "conflict" });
+    expect(conflictIcon).toHaveAttribute("title", "conflict");
+    expect(conflictIcon.querySelector("svg")).toBeInTheDocument();
+    expect(conflictIcon.textContent).toBe("");
+    expect(container.querySelector(".block-ci-failed")).toBeNull();
     expect(container.querySelectorAll(".task-edge-port")).toHaveLength(0);
     expect(
       container.querySelector(".graph-group-row")?.getAttribute("style"),
