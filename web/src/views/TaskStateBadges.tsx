@@ -7,6 +7,7 @@ import {
   Code2,
   MessagesSquare,
   PencilRuler,
+  TriangleAlert,
   type LucideIcon,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -126,16 +127,21 @@ export function TaskBlockLabels({
   labels,
   dependencyDetail,
   appearances,
+  conflictIconOnly = false,
 }: {
   labels: TaskBlockLabel[];
   // dependencyDetail は依存未解決ラベルの補足で、どの blocker を待つかを示す。
   dependencyDetail?: string | undefined;
   appearances?: TaskLabelAppearances | undefined;
+  conflictIconOnly?: boolean;
 }) {
   const { t } = useTranslation();
+  const visibleLabels = conflictIconOnly
+    ? labels.filter((label) => label === TaskBlockLabel.CONFLICT)
+    : labels;
   return (
     <>
-      {labels.map((label) => {
+      {visibleLabels.map((label) => {
         const detail =
           label === TaskBlockLabel.DEPENDENCY_UNRESOLVED
             ? dependencyDetail
@@ -145,14 +151,19 @@ export function TaskBlockLabels({
           taskBlockLabelKey(label),
         );
         const customText = appearance?.textOverridden ? appearance.text : "";
+        const text = customText || taskBlockLabelLabel(label, t);
         return (
           <StatusBadge
             key={label}
             className={`block-${taskBlockLabelToken(label)}`}
             color={appearance?.colorOverridden ? appearance.color : undefined}
-            label={customText || taskBlockLabelLabel(label, t)}
-            {...(customText ? { accessibleLabel: customText } : {})}
-            {...(detail ? { title: detail } : {})}
+            label={conflictIconOnly ? "" : text}
+            {...(conflictIconOnly
+              ? { icon: TriangleAlert, accessibleLabel: text, title: text }
+              : {
+                  ...(customText ? { accessibleLabel: customText } : {}),
+                  ...(detail ? { title: detail } : {}),
+                })}
           />
         );
       })}

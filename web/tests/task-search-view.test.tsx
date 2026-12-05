@@ -7,7 +7,11 @@ import {
 } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { TaskDisplayState, type Snapshot } from "../src/gen/nnx/v1/nnx_pb";
+import {
+  TaskBlockLabel,
+  TaskDisplayState,
+  type Snapshot,
+} from "../src/gen/nnx/v1/nnx_pb";
 import { TaskSearch } from "../src/views/TaskSearch";
 import {
   makeFeature,
@@ -182,6 +186,45 @@ describe("TaskSearch view", () => {
       within(results).queryByText("Hidden first member"),
     ).not.toBeInTheDocument();
     expect(within(results).queryByText(empty.name)).not.toBeInTheDocument();
+  });
+
+  it("uses the configured conflict label for the grouped result icon", () => {
+    const group = makeTaskGroup();
+    mocks.query = "block:conflict";
+    mocks.state.data = makeSnapshot({
+      features: [
+        makeFeature({
+          taskLabelAppearances: {
+            values: [
+              {
+                key: "block.conflict",
+                text: "Needs merge",
+                textOverridden: true,
+                color: "#663399",
+                colorOverridden: true,
+              },
+            ],
+          },
+        }),
+      ],
+      taskGroups: [group],
+      tasks: [
+        makeTask({
+          groupId: group.id,
+          displayState: TaskDisplayState.IN_REVIEW,
+          blockLabels: [TaskBlockLabel.CONFLICT],
+          ready: false,
+        }),
+      ],
+    });
+    render(<TaskSearch />);
+
+    const result = screen.getByRole("list", { name: group.name });
+    const icon = within(result).getByRole("img", { name: "Needs merge" });
+    expect(icon).toHaveAttribute("title", "Needs merge");
+    expect(icon).toHaveStyle("--task-label-color: #663399");
+    expect(icon.querySelector("svg")).toBeInTheDocument();
+    expect(icon.textContent).toBe("");
   });
 
   it("distinguishes invalid syntax from an empty result", () => {

@@ -1,21 +1,24 @@
 import { Link } from "@tanstack/react-router";
 import type {
+  TaskBlockLabel,
   TaskDisplayState,
   TaskKind,
   TaskLabelAppearances,
 } from "../gen/nnx/v1/nnx_pb";
-import { TaskStatusBadge } from "./TaskStateBadges";
+import { TaskBlockLabels, TaskStatusBadge } from "./TaskStateBadges";
 
 export function TaskGroupRow({
   state,
   kind,
   appearances,
+  blockLabels,
   title,
   ...action
 }: {
   state: TaskDisplayState;
   kind: TaskKind | undefined;
   appearances: TaskLabelAppearances | undefined;
+  blockLabels: TaskBlockLabel[];
   title: string;
 } & ({ onOpen: () => void } | { featureId: string; taskId: string })) {
   return (
@@ -41,6 +44,11 @@ export function TaskGroupRow({
           {title}
         </Link>
       )}
+      <TaskBlockLabels
+        labels={blockLabels}
+        appearances={appearances}
+        conflictIconOnly
+      />
     </div>
   );
 }

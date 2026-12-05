@@ -217,6 +217,7 @@ export function TaskNode({
           state={data.state}
           kind={data.kind}
           appearances={data.taskLabelAppearances}
+          blockLabels={data.blockLabels}
           title={data.title}
           onOpen={data.onEdit}
         />
