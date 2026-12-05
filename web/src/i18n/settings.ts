@@ -26,6 +26,7 @@ interface WebUISettings {
   graphZoom?: number;
   theme?: ThemePreference;
   collapsedProjects?: string[];
+  sidebarOrder?: Record<string, string[]>;
   hideCompletedTasks?: boolean;
   showTaskGroups?: boolean;
   railWidth?: number;
@@ -42,7 +43,7 @@ function isThemePreference(value: unknown): value is ThemePreference {
   return themePreferences.includes(value as ThemePreference);
 }
 
-function isCollapsedProjects(value: unknown): value is string[] {
+function isIDList(value: unknown): value is string[] {
   return (
     Array.isArray(value) &&
     value.every((entry) => typeof entry === "string" && entry !== "")
@@ -60,6 +61,7 @@ export function readWebUISettings(): WebUISettings {
       graphZoom?: unknown;
       theme?: unknown;
       collapsedProjects?: unknown;
+      sidebarOrder?: unknown;
       hideCompletedTasks?: unknown;
       showTaskGroups?: unknown;
       railWidth?: unknown;
@@ -82,8 +84,14 @@ export function readWebUISettings(): WebUISettings {
     if (isSupportedLanguage(candidate.language))
       settings.language = candidate.language;
     if (isThemePreference(candidate.theme)) settings.theme = candidate.theme;
-    if (isCollapsedProjects(candidate.collapsedProjects))
+    if (isIDList(candidate.collapsedProjects))
       settings.collapsedProjects = candidate.collapsedProjects;
+    if (candidate.sidebarOrder && typeof candidate.sidebarOrder === "object")
+      settings.sidebarOrder = Object.fromEntries(
+        Object.entries(candidate.sidebarOrder).filter(([, ids]) =>
+          isIDList(ids),
+        ),
+      );
     if (
       typeof candidate.graphZoom === "number" &&
       Number.isFinite(candidate.graphZoom) &&
@@ -135,6 +143,23 @@ export function writeCollapsedProjects(collapsedProjects: string[]) {
     );
   } catch {
     // ストレージが使えなくても、このセッション中は行が折りたたまれる。
+  }
+}
+
+export function readSidebarOrder(): Record<string, string[]> {
+  return readWebUISettings().sidebarOrder ?? {};
+}
+
+export function writeSidebarOrder(scope: string, ids: string[]) {
+  try {
+    const settings = readWebUISettings();
+    const sidebarOrder = { ...settings.sidebarOrder, [scope]: ids };
+    localStorage.setItem(
+      webUISettingsKey,
+      JSON.stringify({ ...settings, sidebarOrder }),
+    );
+  } catch {
+    // ストレージが使えなくても、このセッション中は並び順が変わる。
   }
 }
 

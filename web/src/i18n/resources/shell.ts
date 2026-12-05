@@ -51,6 +51,10 @@ export const shell = {
       newProject: "New project",
       overview: "Overview",
       toggleProject: "Expand or collapse {{title}}",
+      reorder: "Reorder {{title}}",
+      reorderInstructions:
+        "Drag to reorder. With the keyboard, press Enter to start, use the up and down arrows, then press Enter or Escape to exit.",
+      reordered: "{{title}} moved to position {{position}} of {{total}}.",
       taskSearch: "Task search",
       serverUnavailable: "Server unavailable",
       liveUpdatesStopped: "Automatic updates stopped",
@@ -160,6 +164,10 @@ export const shell = {
       newProject: "プロジェクトを作成",
       overview: "概要",
       toggleProject: "{{title}}を展開または折りたたむ",
+      reorder: "{{title}}を並べ替える",
+      reorderInstructions:
+        "ドラッグで並べ替えます。キーボードでは Enter を押してから上下の矢印キーで移動し、Enter または Escape で終了します。",
+      reordered: "{{title}}を{{total}}件中{{position}}番目に移動しました。",
       taskSearch: "タスク検索",
       serverUnavailable: "サーバーに接続できません",
       liveUpdatesStopped: "自動更新が停止中",
