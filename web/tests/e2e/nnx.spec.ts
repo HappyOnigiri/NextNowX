@@ -105,7 +105,11 @@ test("exposes the full title of a truncated task in the graph and search", async
     ),
   ).toBe(true);
   await graphTitle.hover();
-  await expect(graphTitle).toHaveAttribute("title", title);
+  const tooltip = page.getByRole("tooltip");
+  await expect(tooltip).toBeVisible();
+  await expect(tooltip).toHaveText(title);
+  await page.keyboard.press("Escape");
+  await expect(tooltip).toBeHidden();
 
   await page.goto("/tasks?q=Review+task+title+overflow");
   const cardTitle = page
@@ -117,7 +121,10 @@ test("exposes the full title of a truncated task in the graph and search", async
     ),
   ).toBe(true);
   await cardTitle.hover();
-  await expect(cardTitle).toHaveAttribute("title", title);
+  await expect(tooltip).toBeVisible();
+  await expect(tooltip).toHaveText(title);
+  await page.mouse.move(0, 0);
+  await expect(tooltip).toBeHidden();
 });
 
 // CI の失敗は検索とブロックラベルの両方から追える。デモの 109 番がその 1 件。

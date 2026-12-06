@@ -1630,10 +1630,10 @@
 
 /* tooltip は指した瞬間に出す。ブラウザの title は遅れて出るうえ、理由を読む
    ために止まっていられる場所ではない。 */
-.pr-flag-tip {
+.pr-flag-tip,
+.task-title-tooltip {
   position: fixed;
   z-index: 60;
-  max-width: 260px;
   border: 1px solid var(--border-strong);
   border-radius: 4px;
   background: var(--surface);
@@ -1643,7 +1643,17 @@
   font-size: var(--text-xs);
   line-height: 1.4;
   pointer-events: none;
+}
+
+.pr-flag-tip {
+  max-width: 260px;
   transform: translate(-50%, -100%);
+}
+
+.task-title-tooltip {
+  width: max-content;
+  max-width: min(420px, calc(100% - 16px));
+  overflow-wrap: anywhere;
 }
 
 .update-scrim {

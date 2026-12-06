@@ -8,11 +8,11 @@ import { isDependencyBlockedTask, isDormantTask } from "../task-attention";
 import { CopyableIdentifier } from "./CopyableIdentifier";
 import { EntityIcon, type EntityKind } from "./EntityIcon";
 import { PullRequestFlags } from "./PullRequestFlags";
-import { showOverflowTitle } from "./showOverflowTitle";
 import { taskCardColors } from "./taskCardColors";
 import { TaskKindLabel } from "./TaskKindLabel";
 import { TaskPromptCopyButton } from "./TaskPromptCopyButton";
 import { TaskBlockLabels, TaskStatusBadge } from "./TaskStateBadges";
+import { useOverflowTooltip } from "./useOverflowTooltip";
 
 export interface TaskCardProps {
   task: Task;
@@ -32,6 +32,7 @@ export function TaskCard({
   pullRequest,
 }: TaskCardProps) {
   const { t } = useTranslation();
+  const { triggerProps, tooltip } = useOverflowTooltip(task.title);
   const dormant = isDormantTask(task);
   // 沈んだカードのうち blocker 待ちのものは枠を破線で残す。決着済みと違って
   // 作業は残っているので、地に溶けきらせない。
@@ -60,10 +61,11 @@ export function TaskCard({
           <Link
             to="/features/$featureId"
             params={{ featureId: task.featureId }}
-            onMouseEnter={showOverflowTitle}
+            {...triggerProps}
           >
             {task.title}
           </Link>
+          {tooltip}
           {/* ID はエージェントや検索に渡すものなので、グラフ上と同じく名前の
               隣に置き、クリックでコピーできるようにする。 */}
           <CopyableIdentifier

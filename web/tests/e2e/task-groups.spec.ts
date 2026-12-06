@@ -52,6 +52,36 @@ async function openInspector(page: Page, title: string) {
   return page.getByRole("complementary", { name: "Task inspector" });
 }
 
+test("shows truncated task titles inside grouped graph and list rows", async ({
+  page,
+}) => {
+  const prefix = crypto.randomUUID().slice(0, 8);
+  const title = `${prefix} ${"Grouped task title ".repeat(10).trim()}`;
+  await createFeature(page, `Grouped tooltip ${prefix}`);
+  await addTask(page, title);
+  await groupTask(page, title, "Tooltip group");
+
+  const rowTitle = page
+    .locator(".task-group-row-title")
+    .filter({ hasText: title });
+  const tooltip = page.getByRole("tooltip");
+  for (const destination of [null, `/tasks?q=${prefix}`, "/"]) {
+    if (destination) await page.goto(destination);
+    await expect(rowTitle).toBeVisible();
+    expect(
+      await rowTitle.evaluate(
+        (element) => element.scrollWidth > element.clientWidth,
+      ),
+    ).toBe(true);
+    await expect(tooltip).toBeHidden();
+    await rowTitle.hover();
+    await expect(tooltip).toBeVisible();
+    await expect(tooltip).toHaveText(title);
+    await page.mouse.move(0, 0);
+    await expect(tooltip).toBeHidden();
+  }
+});
+
 test("manages membership and shows the same ordered group frames in search and ready tasks", async ({
   page,
   context,
