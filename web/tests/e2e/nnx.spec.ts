@@ -89,6 +89,37 @@ test("searches active tasks from a dashboard queue", async ({ page }) => {
   await expect(input).toHaveValue("task-status:ready");
 });
 
+test("exposes the full title of a truncated task in the graph and search", async ({
+  page,
+}) => {
+  const title =
+    "Review task title overflow " + "across card layouts ".repeat(10).trim();
+  await createFeature(page, "Task title overflow");
+  await addTask(page, title);
+  await settleGraph(page);
+
+  const graphTitle = page.locator(".task-node h3").filter({ hasText: title });
+  expect(
+    await graphTitle.evaluate(
+      (element) => element.scrollHeight > element.clientHeight,
+    ),
+  ).toBe(true);
+  await graphTitle.hover();
+  await expect(graphTitle).toHaveAttribute("title", title);
+
+  await page.goto("/tasks?q=Review+task+title+overflow");
+  const cardTitle = page
+    .locator(".task-card-title")
+    .getByRole("link", { name: title });
+  expect(
+    await cardTitle.evaluate(
+      (element) => element.scrollWidth > element.clientWidth,
+    ),
+  ).toBe(true);
+  await cardTitle.hover();
+  await expect(cardTitle).toHaveAttribute("title", title);
+});
+
 // CI の失敗は検索とブロックラベルの両方から追える。デモの 109 番がその 1 件。
 test("finds a task blocked by failing CI", async ({ page }) => {
   await page.goto("/tasks?q=block%3Aci-failed");

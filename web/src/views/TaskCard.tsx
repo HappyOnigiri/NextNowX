@@ -8,6 +8,7 @@ import { isDependencyBlockedTask, isDormantTask } from "../task-attention";
 import { CopyableIdentifier } from "./CopyableIdentifier";
 import { EntityIcon, type EntityKind } from "./EntityIcon";
 import { PullRequestFlags } from "./PullRequestFlags";
+import { showOverflowTitle } from "./showOverflowTitle";
 import { taskCardColors } from "./taskCardColors";
 import { TaskKindLabel } from "./TaskKindLabel";
 import { TaskPromptCopyButton } from "./TaskPromptCopyButton";
@@ -59,6 +60,7 @@ export function TaskCard({
           <Link
             to="/features/$featureId"
             params={{ featureId: task.featureId }}
+            onMouseEnter={showOverflowTitle}
           >
             {task.title}
           </Link>
