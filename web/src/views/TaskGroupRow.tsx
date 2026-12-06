@@ -6,6 +6,7 @@ import type {
   TaskLabelAppearances,
 } from "../gen/nnx/v1/nnx_pb";
 import { TaskBlockLabels, TaskStatusBadge } from "./TaskStateBadges";
+import { useOverflowTooltip } from "./useOverflowTooltip";
 
 export function TaskGroupRow({
   state,
@@ -21,6 +22,7 @@ export function TaskGroupRow({
   blockLabels: TaskBlockLabel[];
   title: string;
 } & ({ onOpen: () => void } | { featureId: string; taskId: string })) {
+  const { triggerProps, tooltip } = useOverflowTooltip(title);
   return (
     <div className="task-group-row">
       <TaskStatusBadge state={state} kind={kind} appearances={appearances} />
@@ -28,7 +30,7 @@ export function TaskGroupRow({
         <button
           type="button"
           className="task-group-row-title nodrag nopan"
-          title={title}
+          {...triggerProps}
           onClick={action.onOpen}
         >
           {title}
@@ -39,11 +41,12 @@ export function TaskGroupRow({
           params={{ featureId: action.featureId }}
           search={{ task: action.taskId }}
           className="task-group-row-title"
-          title={title}
+          {...triggerProps}
         >
           {title}
         </Link>
       )}
+      {tooltip}
       <TaskBlockLabels
         labels={blockLabels}
         appearances={appearances}

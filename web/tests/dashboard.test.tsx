@@ -84,11 +84,19 @@ describe("Dashboard", () => {
     Object.defineProperty(title, "scrollWidth", { value: 120 });
     const width = vi.spyOn(title, "clientWidth", "get").mockReturnValue(80);
     fireEvent.mouseEnter(title);
-    expect(title).toHaveAttribute("title", "Build API");
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Build API");
     fireEvent.mouseLeave(title);
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+    fireEvent.focus(title);
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Build API");
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+    fireEvent.mouseEnter(title);
+    fireEvent.resize(window);
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
     width.mockReturnValue(120);
     fireEvent.mouseEnter(title);
-    expect(title).not.toHaveAttribute("title");
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
     // キューの task は所属プロジェクトを示し、どの値もフィールド名を伴って
     // 表示される。
     expect(
