@@ -1,5 +1,5 @@
 import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { router } from "../src/router";
 import {
@@ -80,7 +80,15 @@ describe("Dashboard", () => {
       ),
     ).not.toBeInTheDocument();
     expect(screen.queryByText("nodes under control")).not.toBeInTheDocument();
-    expect(screen.getByText("Build API")).toBeInTheDocument();
+    const title = screen.getByRole("link", { name: "Build API" });
+    Object.defineProperty(title, "scrollWidth", { value: 120 });
+    const width = vi.spyOn(title, "clientWidth", "get").mockReturnValue(80);
+    fireEvent.mouseEnter(title);
+    expect(title).toHaveAttribute("title", "Build API");
+    fireEvent.mouseLeave(title);
+    width.mockReturnValue(120);
+    fireEvent.mouseEnter(title);
+    expect(title).not.toHaveAttribute("title");
     // キューの task は所属プロジェクトを示し、どの値もフィールド名を伴って
     // 表示される。
     expect(

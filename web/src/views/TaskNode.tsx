@@ -20,6 +20,7 @@ import { CopyableIdentifier } from "./CopyableIdentifier";
 import { EntityIcon } from "./EntityIcon";
 import { IconButton } from "./IconButton";
 import { PullRequestFlags } from "./PullRequestFlags";
+import { showOverflowTitle } from "./showOverflowTitle";
 import { taskCardColors } from "./taskCardColors";
 import { TaskGroupRow } from "./TaskGroupRow";
 import { TaskKindLabel } from "./TaskKindLabel";
@@ -285,7 +286,7 @@ export function TaskNode({
       </p>
       <div className="task-node-title">
         <TaskKindLabel kind={data.kind} />
-        <h3>{data.title}</h3>
+        <h3 onMouseEnter={showOverflowTitle}>{data.title}</h3>
       </div>
       {/* 担当者はアセットではなくタイトルに属するので、責任を負う名前の
           すぐ下に置く。 */}
