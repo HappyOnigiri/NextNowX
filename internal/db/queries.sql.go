@@ -181,8 +181,8 @@ func (q *Queries) CreateDocument(ctx context.Context, arg CreateDocumentParams) 
 const createFeature = `-- name: CreateFeature :one
 INSERT INTO features (
   id, public_id, title, description, status, status_auto, archived, project_id, created_at, updated_at,
-  prompt_design, prompt_implementation, prompt_batch, prompt_batch_design, task_label_overrides_json
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id, title, description, status, archived, created_at, updated_at, public_id, status_auto, project_id, prompt_design, prompt_implementation, prompt_batch, task_label_overrides_json, prompt_batch_design
+  prompt_design, prompt_implementation, prompt_batch, prompt_batch_design, task_label_overrides_json, sort_order
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id, title, description, status, archived, created_at, updated_at, public_id, status_auto, project_id, prompt_design, prompt_implementation, prompt_batch, task_label_overrides_json, prompt_batch_design, sort_order
 `
 
 type CreateFeatureParams struct {
@@ -201,6 +201,7 @@ type CreateFeatureParams struct {
 	PromptBatch            sql.NullString `json:"prompt_batch"`
 	PromptBatchDesign      sql.NullString `json:"prompt_batch_design"`
 	TaskLabelOverridesJson sql.NullString `json:"task_label_overrides_json"`
+	SortOrder              int64          `json:"sort_order"`
 }
 
 func (q *Queries) CreateFeature(ctx context.Context, arg CreateFeatureParams) (Feature, error) {
@@ -220,6 +221,7 @@ func (q *Queries) CreateFeature(ctx context.Context, arg CreateFeatureParams) (F
 		arg.PromptBatch,
 		arg.PromptBatchDesign,
 		arg.TaskLabelOverridesJson,
+		arg.SortOrder,
 	)
 	var i Feature
 	err := row.Scan(
@@ -238,6 +240,7 @@ func (q *Queries) CreateFeature(ctx context.Context, arg CreateFeatureParams) (F
 		&i.PromptBatch,
 		&i.TaskLabelOverridesJson,
 		&i.PromptBatchDesign,
+		&i.SortOrder,
 	)
 	return i, err
 }
@@ -245,8 +248,8 @@ func (q *Queries) CreateFeature(ctx context.Context, arg CreateFeatureParams) (F
 const createProject = `-- name: CreateProject :one
 INSERT INTO projects (
   id, public_id, title, description, archived, created_at, updated_at,
-  prompt_design, prompt_implementation, prompt_batch, prompt_batch_design, task_label_overrides_json
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id, public_id, title, description, archived, created_at, updated_at, prompt_design, prompt_implementation, prompt_batch, task_label_overrides_json, prompt_batch_design
+  prompt_design, prompt_implementation, prompt_batch, prompt_batch_design, task_label_overrides_json, sort_order
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id, public_id, title, description, archived, created_at, updated_at, prompt_design, prompt_implementation, prompt_batch, task_label_overrides_json, prompt_batch_design, sort_order
 `
 
 type CreateProjectParams struct {
@@ -262,6 +265,7 @@ type CreateProjectParams struct {
 	PromptBatch            sql.NullString `json:"prompt_batch"`
 	PromptBatchDesign      sql.NullString `json:"prompt_batch_design"`
 	TaskLabelOverridesJson sql.NullString `json:"task_label_overrides_json"`
+	SortOrder              int64          `json:"sort_order"`
 }
 
 func (q *Queries) CreateProject(ctx context.Context, arg CreateProjectParams) (Project, error) {
@@ -278,6 +282,7 @@ func (q *Queries) CreateProject(ctx context.Context, arg CreateProjectParams) (P
 		arg.PromptBatch,
 		arg.PromptBatchDesign,
 		arg.TaskLabelOverridesJson,
+		arg.SortOrder,
 	)
 	var i Project
 	err := row.Scan(
@@ -293,6 +298,7 @@ func (q *Queries) CreateProject(ctx context.Context, arg CreateProjectParams) (P
 		&i.PromptBatch,
 		&i.TaskLabelOverridesJson,
 		&i.PromptBatchDesign,
+		&i.SortOrder,
 	)
 	return i, err
 }
@@ -564,7 +570,7 @@ func (q *Queries) GetDocument(ctx context.Context, id string) (Document, error) 
 }
 
 const getFeature = `-- name: GetFeature :one
-SELECT id, title, description, status, archived, created_at, updated_at, public_id, status_auto, project_id, prompt_design, prompt_implementation, prompt_batch, task_label_overrides_json, prompt_batch_design FROM features WHERE id = ?
+SELECT id, title, description, status, archived, created_at, updated_at, public_id, status_auto, project_id, prompt_design, prompt_implementation, prompt_batch, task_label_overrides_json, prompt_batch_design, sort_order FROM features WHERE id = ?
 `
 
 func (q *Queries) GetFeature(ctx context.Context, id string) (Feature, error) {
@@ -586,12 +592,13 @@ func (q *Queries) GetFeature(ctx context.Context, id string) (Feature, error) {
 		&i.PromptBatch,
 		&i.TaskLabelOverridesJson,
 		&i.PromptBatchDesign,
+		&i.SortOrder,
 	)
 	return i, err
 }
 
 const getFeatureByPublicID = `-- name: GetFeatureByPublicID :one
-SELECT id, title, description, status, archived, created_at, updated_at, public_id, status_auto, project_id, prompt_design, prompt_implementation, prompt_batch, task_label_overrides_json, prompt_batch_design FROM features WHERE public_id = ?
+SELECT id, title, description, status, archived, created_at, updated_at, public_id, status_auto, project_id, prompt_design, prompt_implementation, prompt_batch, task_label_overrides_json, prompt_batch_design, sort_order FROM features WHERE public_id = ?
 `
 
 func (q *Queries) GetFeatureByPublicID(ctx context.Context, publicID string) (Feature, error) {
@@ -613,6 +620,7 @@ func (q *Queries) GetFeatureByPublicID(ctx context.Context, publicID string) (Fe
 		&i.PromptBatch,
 		&i.TaskLabelOverridesJson,
 		&i.PromptBatchDesign,
+		&i.SortOrder,
 	)
 	return i, err
 }
@@ -684,7 +692,7 @@ func (q *Queries) GetImplementationPlanDocument(ctx context.Context, taskID sql.
 }
 
 const getProject = `-- name: GetProject :one
-SELECT id, public_id, title, description, archived, created_at, updated_at, prompt_design, prompt_implementation, prompt_batch, task_label_overrides_json, prompt_batch_design FROM projects WHERE id = ?
+SELECT id, public_id, title, description, archived, created_at, updated_at, prompt_design, prompt_implementation, prompt_batch, task_label_overrides_json, prompt_batch_design, sort_order FROM projects WHERE id = ?
 `
 
 func (q *Queries) GetProject(ctx context.Context, id string) (Project, error) {
@@ -703,12 +711,13 @@ func (q *Queries) GetProject(ctx context.Context, id string) (Project, error) {
 		&i.PromptBatch,
 		&i.TaskLabelOverridesJson,
 		&i.PromptBatchDesign,
+		&i.SortOrder,
 	)
 	return i, err
 }
 
 const getProjectByPublicID = `-- name: GetProjectByPublicID :one
-SELECT id, public_id, title, description, archived, created_at, updated_at, prompt_design, prompt_implementation, prompt_batch, task_label_overrides_json, prompt_batch_design FROM projects WHERE public_id = ?
+SELECT id, public_id, title, description, archived, created_at, updated_at, prompt_design, prompt_implementation, prompt_batch, task_label_overrides_json, prompt_batch_design, sort_order FROM projects WHERE public_id = ?
 `
 
 func (q *Queries) GetProjectByPublicID(ctx context.Context, publicID string) (Project, error) {
@@ -727,6 +736,7 @@ func (q *Queries) GetProjectByPublicID(ctx context.Context, publicID string) (Pr
 		&i.PromptBatch,
 		&i.TaskLabelOverridesJson,
 		&i.PromptBatchDesign,
+		&i.SortOrder,
 	)
 	return i, err
 }
@@ -966,7 +976,10 @@ func (q *Queries) ListDocuments(ctx context.Context) ([]ListDocumentsRow, error)
 }
 
 const listFeatures = `-- name: ListFeatures :many
-SELECT id, title, description, status, archived, created_at, updated_at, public_id, status_auto, project_id, prompt_design, prompt_implementation, prompt_batch, task_label_overrides_json, prompt_batch_design FROM features ORDER BY archived, updated_at DESC, public_id
+SELECT features.id, features.title, features.description, features.status, features.archived, features.created_at, features.updated_at, features.public_id, features.status_auto, features.project_id, features.prompt_design, features.prompt_implementation, features.prompt_batch, features.task_label_overrides_json, features.prompt_batch_design, features.sort_order FROM features
+JOIN projects ON projects.id = features.project_id
+ORDER BY features.archived, projects.archived, projects.sort_order, projects.public_id,
+  features.sort_order, features.public_id
 `
 
 func (q *Queries) ListFeatures(ctx context.Context) ([]Feature, error) {
@@ -994,6 +1007,7 @@ func (q *Queries) ListFeatures(ctx context.Context) ([]Feature, error) {
 			&i.PromptBatch,
 			&i.TaskLabelOverridesJson,
 			&i.PromptBatchDesign,
+			&i.SortOrder,
 		); err != nil {
 			return nil, err
 		}
@@ -1009,7 +1023,7 @@ func (q *Queries) ListFeatures(ctx context.Context) ([]Feature, error) {
 }
 
 const listFeaturesByProject = `-- name: ListFeaturesByProject :many
-SELECT id, title, description, status, archived, created_at, updated_at, public_id, status_auto, project_id, prompt_design, prompt_implementation, prompt_batch, task_label_overrides_json, prompt_batch_design FROM features WHERE project_id=? ORDER BY updated_at DESC, public_id
+SELECT id, title, description, status, archived, created_at, updated_at, public_id, status_auto, project_id, prompt_design, prompt_implementation, prompt_batch, task_label_overrides_json, prompt_batch_design, sort_order FROM features WHERE project_id=? ORDER BY sort_order, public_id
 `
 
 func (q *Queries) ListFeaturesByProject(ctx context.Context, projectID string) ([]Feature, error) {
@@ -1037,6 +1051,7 @@ func (q *Queries) ListFeaturesByProject(ctx context.Context, projectID string) (
 			&i.PromptBatch,
 			&i.TaskLabelOverridesJson,
 			&i.PromptBatchDesign,
+			&i.SortOrder,
 		); err != nil {
 			return nil, err
 		}
@@ -1112,7 +1127,7 @@ func (q *Queries) ListImplementationPlanTaskIDs(ctx context.Context) ([]sql.Null
 }
 
 const listProjects = `-- name: ListProjects :many
-SELECT id, public_id, title, description, archived, created_at, updated_at, prompt_design, prompt_implementation, prompt_batch, task_label_overrides_json, prompt_batch_design FROM projects ORDER BY archived, updated_at DESC, public_id
+SELECT id, public_id, title, description, archived, created_at, updated_at, prompt_design, prompt_implementation, prompt_batch, task_label_overrides_json, prompt_batch_design, sort_order FROM projects ORDER BY archived, sort_order, public_id
 `
 
 func (q *Queries) ListProjects(ctx context.Context) ([]Project, error) {
@@ -1137,6 +1152,48 @@ func (q *Queries) ListProjects(ctx context.Context) ([]Project, error) {
 			&i.PromptBatch,
 			&i.TaskLabelOverridesJson,
 			&i.PromptBatchDesign,
+			&i.SortOrder,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listProjectsBySortOrder = `-- name: ListProjectsBySortOrder :many
+SELECT id, public_id, title, description, archived, created_at, updated_at, prompt_design, prompt_implementation, prompt_batch, task_label_overrides_json, prompt_batch_design, sort_order FROM projects ORDER BY sort_order, public_id
+`
+
+func (q *Queries) ListProjectsBySortOrder(ctx context.Context) ([]Project, error) {
+	rows, err := q.db.QueryContext(ctx, listProjectsBySortOrder)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []Project{}
+	for rows.Next() {
+		var i Project
+		if err := rows.Scan(
+			&i.ID,
+			&i.PublicID,
+			&i.Title,
+			&i.Description,
+			&i.Archived,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+			&i.PromptDesign,
+			&i.PromptImplementation,
+			&i.PromptBatch,
+			&i.TaskLabelOverridesJson,
+			&i.PromptBatchDesign,
+			&i.SortOrder,
 		); err != nil {
 			return nil, err
 		}
@@ -1310,6 +1367,28 @@ func (q *Queries) ListTasksByFeature(ctx context.Context, featureID string) ([]T
 	return items, nil
 }
 
+const nextFeatureSortOrder = `-- name: NextFeatureSortOrder :one
+SELECT CAST(COALESCE(MAX(sort_order), -1) + 1 AS INTEGER) FROM features WHERE project_id=?
+`
+
+func (q *Queries) NextFeatureSortOrder(ctx context.Context, projectID string) (int64, error) {
+	row := q.db.QueryRowContext(ctx, nextFeatureSortOrder, projectID)
+	var column_1 int64
+	err := row.Scan(&column_1)
+	return column_1, err
+}
+
+const nextProjectSortOrder = `-- name: NextProjectSortOrder :one
+SELECT CAST(COALESCE(MAX(sort_order), -1) + 1 AS INTEGER) FROM projects
+`
+
+func (q *Queries) NextProjectSortOrder(ctx context.Context) (int64, error) {
+	row := q.db.QueryRowContext(ctx, nextProjectSortOrder)
+	var column_1 int64
+	err := row.Scan(&column_1)
+	return column_1, err
+}
+
 const removeDependency = `-- name: RemoveDependency :execrows
 DELETE FROM dependencies WHERE blocker_task_id=? AND blocked_task_id=?
 `
@@ -1325,6 +1404,34 @@ func (q *Queries) RemoveDependency(ctx context.Context, arg RemoveDependencyPara
 		return 0, err
 	}
 	return result.RowsAffected()
+}
+
+const setFeatureSortOrder = `-- name: SetFeatureSortOrder :exec
+UPDATE features SET sort_order=? WHERE id=?
+`
+
+type SetFeatureSortOrderParams struct {
+	SortOrder int64  `json:"sort_order"`
+	ID        string `json:"id"`
+}
+
+func (q *Queries) SetFeatureSortOrder(ctx context.Context, arg SetFeatureSortOrderParams) error {
+	_, err := q.db.ExecContext(ctx, setFeatureSortOrder, arg.SortOrder, arg.ID)
+	return err
+}
+
+const setProjectSortOrder = `-- name: SetProjectSortOrder :exec
+UPDATE projects SET sort_order=? WHERE id=?
+`
+
+type SetProjectSortOrderParams struct {
+	SortOrder int64  `json:"sort_order"`
+	ID        string `json:"id"`
+}
+
+func (q *Queries) SetProjectSortOrder(ctx context.Context, arg SetProjectSortOrderParams) error {
+	_, err := q.db.ExecContext(ctx, setProjectSortOrder, arg.SortOrder, arg.ID)
+	return err
 }
 
 const startGitHubSync = `-- name: StartGitHubSync :exec
@@ -1414,7 +1521,7 @@ UPDATE features
 SET title=?, description=?, status=?, status_auto=?, archived=?, project_id=?, updated_at=?,
   prompt_design=?, prompt_implementation=?, prompt_batch=?, prompt_batch_design=?,
   task_label_overrides_json=?
-WHERE id=? RETURNING id, title, description, status, archived, created_at, updated_at, public_id, status_auto, project_id, prompt_design, prompt_implementation, prompt_batch, task_label_overrides_json, prompt_batch_design
+WHERE id=? RETURNING id, title, description, status, archived, created_at, updated_at, public_id, status_auto, project_id, prompt_design, prompt_implementation, prompt_batch, task_label_overrides_json, prompt_batch_design, sort_order
 `
 
 type UpdateFeatureParams struct {
@@ -1466,6 +1573,7 @@ func (q *Queries) UpdateFeature(ctx context.Context, arg UpdateFeatureParams) (F
 		&i.PromptBatch,
 		&i.TaskLabelOverridesJson,
 		&i.PromptBatchDesign,
+		&i.SortOrder,
 	)
 	return i, err
 }
@@ -1473,7 +1581,7 @@ func (q *Queries) UpdateFeature(ctx context.Context, arg UpdateFeatureParams) (F
 const updateProject = `-- name: UpdateProject :one
 UPDATE projects SET title=?, description=?, archived=?, updated_at=?,
   prompt_design=?, prompt_implementation=?, prompt_batch=?, prompt_batch_design=?,
-  task_label_overrides_json=? WHERE id=? RETURNING id, public_id, title, description, archived, created_at, updated_at, prompt_design, prompt_implementation, prompt_batch, task_label_overrides_json, prompt_batch_design
+  task_label_overrides_json=? WHERE id=? RETURNING id, public_id, title, description, archived, created_at, updated_at, prompt_design, prompt_implementation, prompt_batch, task_label_overrides_json, prompt_batch_design, sort_order
 `
 
 type UpdateProjectParams struct {
@@ -1516,6 +1624,7 @@ func (q *Queries) UpdateProject(ctx context.Context, arg UpdateProjectParams) (P
 		&i.PromptBatch,
 		&i.TaskLabelOverridesJson,
 		&i.PromptBatchDesign,
+		&i.SortOrder,
 	)
 	return i, err
 }

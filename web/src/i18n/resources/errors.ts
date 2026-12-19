@@ -27,6 +27,7 @@ export const errors = {
       implementationPlanTooLarge:
         "Implementation plans support content up to 1 MiB.",
       invalidParent: "Choose either a feature or a task for this reference.",
+      invalidPosition: "The item cannot be moved to that position.",
       invalidPullRequestUrl: "Enter a github.com pull request URL.",
       invalidPromptTemplate: "The prompt template is invalid.",
       invalidStatus: "The selected status is invalid.",
@@ -70,6 +71,7 @@ export const errors = {
       implementationPlanTooLarge: "実装プランは 1 MiB 以内で入力してください。",
       invalidParent:
         "参照先はフィーチャーまたはタスクのどちらか一方を選んでください。",
+      invalidPosition: "その位置へは移動できません。",
       invalidPullRequestUrl:
         "github.com のプルリクエスト URL を入力してください。",
       invalidPromptTemplate: "プロンプトテンプレートが正しくありません。",

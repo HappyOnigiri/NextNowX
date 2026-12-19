@@ -152,6 +152,13 @@ type Project struct {
 	UpdatedAt          time.Time          `json:"updated_at"`
 }
 
+// Position は並べ替えの移動先を、基準の項目の前か後ろで表す。Before と After の
+// ちょうど一方だけを指定する。
+type Position struct {
+	Before string
+	After  string
+}
+
 // ProjectUpdate は project 更新で変更しうる全フィールドを運ぶ。nil ポインタは省略、空文字は
 // クリア要求を表す。1 つの比較可能な値にまとめることで、archive の防壁は個々のフィールドを
 // 挙げずに変更の有無を判定できる。

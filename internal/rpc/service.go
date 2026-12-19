@@ -15,10 +15,12 @@ type Service interface {
 	CreateProject(ctx context.Context, title, description string) (domain.Project, error)
 	UpdateProject(ctx context.Context, id string, update domain.ProjectUpdate) (domain.Project, error)
 	DeleteProject(ctx context.Context, id string, cascade bool) error
+	MoveProject(ctx context.Context, id string, position domain.Position) (domain.Project, error)
 
 	CreateFeature(ctx context.Context, title, description, projectID string) (domain.Feature, error)
 	UpdateFeature(ctx context.Context, id string, update domain.FeatureUpdate) (domain.Feature, error)
 	DeleteFeature(ctx context.Context, id string, cascade bool) error
+	MoveFeature(ctx context.Context, id string, position domain.Position) (domain.Feature, error)
 
 	CreateTaskGroup(ctx context.Context, featureID, name string) (domain.TaskGroup, error)
 	UpdateTaskGroup(ctx context.Context, id string, name, color *string) (domain.TaskGroup, error)

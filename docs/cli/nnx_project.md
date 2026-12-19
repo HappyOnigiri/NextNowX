@@ -42,6 +42,7 @@ nnx proj P-1
 * [nnx project create](nnx_project_create.md)	 - Create a project
 * [nnx project delete](nnx_project_delete.md)	 - Delete a project; --cascade removes its documents and the features it holds
 * [nnx project label](nnx_project_label.md)	 - Manage project task label overrides
+* [nnx project move](nnx_project_move.md)	 - Move a project before or after another project
 * [nnx project prompt](nnx_project_prompt.md)	 - Manage prompt template overrides
 * [nnx project unarchive](nnx_project_unarchive.md)	 - Unarchive a project and let its features accept writes again
 * [nnx project update](nnx_project_update.md)	 - Update a project by ID

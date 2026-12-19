@@ -5,6 +5,10 @@
 
 タスクグループの作成・更新・削除と、タスクの所属変更にも同じ制限を適用する。
 
+並べ替えも書き込みとして扱う。read-only の feature と archive 済みの project は動かせない。
+project の並べ替えでは、archive 済みの project を基準にすることも拒否する。
+feature の並べ替えでは、同じ project にある archive 済みの feature を基準にしてよい。並びの中の位置を指すだけで、基準の feature には書き込まないためである。
+
 この壁が外れるのは、次の 3 つの操作に限られる。
 
 - archived フラグの切り替え。方向は問わない。すでに archive 済みのレコードを archive しても、エラーではなく no-op になる。

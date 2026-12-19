@@ -31,6 +31,8 @@ import {
   GetTaskLabelConfigRequestSchema,
   GetTaskPromptRequestSchema,
   GetUpdateStatusRequestSchema,
+  MoveFeatureRequestSchema,
+  MoveProjectRequestSchema,
   NNXService,
   ReadDocumentContentRequestSchema,
   RemoveDependencyRequestSchema,
@@ -148,6 +150,19 @@ export async function applyUpdate(version: string) {
   return client.applyUpdate(create(ApplyUpdateRequestSchema, { version }));
 }
 
+// MoveInput は並べ替えの移動先を、基準の項目と、その前後のどちらに置くかで表す。
+export interface MoveInput {
+  id: string;
+  anchorId: string;
+  edge: "before" | "after";
+}
+
+function movePosition({ anchorId, edge }: MoveInput) {
+  return edge === "before"
+    ? { case: "beforeId" as const, value: anchorId }
+    : { case: "afterId" as const, value: anchorId };
+}
+
 export const mutations = {
   createProject: (input: { title: string; description: string }) =>
     client.createProject(create(CreateProjectRequestSchema, input)),
@@ -187,6 +202,20 @@ export const mutations = {
     };
     taskLabelOverrides?: TaskLabelOverridesUpdate;
   }) => client.updateFeature(create(UpdateFeatureRequestSchema, input)),
+  moveProject: (input: MoveInput) =>
+    client.moveProject(
+      create(MoveProjectRequestSchema, {
+        id: input.id,
+        position: movePosition(input),
+      }),
+    ),
+  moveFeature: (input: MoveInput) =>
+    client.moveFeature(
+      create(MoveFeatureRequestSchema, {
+        id: input.id,
+        position: movePosition(input),
+      }),
+    ),
   deleteFeature: (id: string) =>
     client.deleteFeature(
       create(DeleteFeatureRequestSchema, { id, cascade: true }),

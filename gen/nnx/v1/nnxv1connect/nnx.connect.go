@@ -47,6 +47,8 @@ const (
 	// NNXServiceDeleteProjectProcedure is the fully-qualified name of the NNXService's DeleteProject
 	// RPC.
 	NNXServiceDeleteProjectProcedure = "/nnx.v1.NNXService/DeleteProject"
+	// NNXServiceMoveProjectProcedure is the fully-qualified name of the NNXService's MoveProject RPC.
+	NNXServiceMoveProjectProcedure = "/nnx.v1.NNXService/MoveProject"
 	// NNXServiceCreateFeatureProcedure is the fully-qualified name of the NNXService's CreateFeature
 	// RPC.
 	NNXServiceCreateFeatureProcedure = "/nnx.v1.NNXService/CreateFeature"
@@ -56,6 +58,8 @@ const (
 	// NNXServiceDeleteFeatureProcedure is the fully-qualified name of the NNXService's DeleteFeature
 	// RPC.
 	NNXServiceDeleteFeatureProcedure = "/nnx.v1.NNXService/DeleteFeature"
+	// NNXServiceMoveFeatureProcedure is the fully-qualified name of the NNXService's MoveFeature RPC.
+	NNXServiceMoveFeatureProcedure = "/nnx.v1.NNXService/MoveFeature"
 	// NNXServiceCreateTaskProcedure is the fully-qualified name of the NNXService's CreateTask RPC.
 	NNXServiceCreateTaskProcedure = "/nnx.v1.NNXService/CreateTask"
 	// NNXServiceUpdateTaskProcedure is the fully-qualified name of the NNXService's UpdateTask RPC.
@@ -185,12 +189,16 @@ type NNXServiceClient interface {
 	UpdateProject(context.Context, *connect.Request[v1.UpdateProjectRequest]) (*connect.Response[v1.UpdateProjectResponse], error)
 	// DeleteProject は cascade の指定に従って project を削除する。
 	DeleteProject(context.Context, *connect.Request[v1.DeleteProjectRequest]) (*connect.Response[v1.DeleteProjectResponse], error)
+	// MoveProject は project を基準の project の前か後ろへ移す。
+	MoveProject(context.Context, *connect.Request[v1.MoveProjectRequest]) (*connect.Response[v1.MoveProjectResponse], error)
 	// CreateFeature は feature を新規作成する。
 	CreateFeature(context.Context, *connect.Request[v1.CreateFeatureRequest]) (*connect.Response[v1.CreateFeatureResponse], error)
 	// UpdateFeature はリクエストにあるフィールドを既存の feature に適用する。
 	UpdateFeature(context.Context, *connect.Request[v1.UpdateFeatureRequest]) (*connect.Response[v1.UpdateFeatureResponse], error)
 	// DeleteFeature は cascade の指定に従って feature を削除する。
 	DeleteFeature(context.Context, *connect.Request[v1.DeleteFeatureRequest]) (*connect.Response[v1.DeleteFeatureResponse], error)
+	// MoveFeature は feature を同じ project 内の基準の feature の前か後ろへ移す。
+	MoveFeature(context.Context, *connect.Request[v1.MoveFeatureRequest]) (*connect.Response[v1.MoveFeatureResponse], error)
 	// CreateTask は既存の feature の中に task を作成する。
 	CreateTask(context.Context, *connect.Request[v1.CreateTaskRequest]) (*connect.Response[v1.CreateTaskResponse], error)
 	// UpdateTask はリクエストにあるフィールドを既存の task に適用する。
@@ -316,6 +324,12 @@ func NewNNXServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...
 			connect.WithSchema(nNXServiceMethods.ByName("DeleteProject")),
 			connect.WithClientOptions(opts...),
 		),
+		moveProject: connect.NewClient[v1.MoveProjectRequest, v1.MoveProjectResponse](
+			httpClient,
+			baseURL+NNXServiceMoveProjectProcedure,
+			connect.WithSchema(nNXServiceMethods.ByName("MoveProject")),
+			connect.WithClientOptions(opts...),
+		),
 		createFeature: connect.NewClient[v1.CreateFeatureRequest, v1.CreateFeatureResponse](
 			httpClient,
 			baseURL+NNXServiceCreateFeatureProcedure,
@@ -332,6 +346,12 @@ func NewNNXServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...
 			httpClient,
 			baseURL+NNXServiceDeleteFeatureProcedure,
 			connect.WithSchema(nNXServiceMethods.ByName("DeleteFeature")),
+			connect.WithClientOptions(opts...),
+		),
+		moveFeature: connect.NewClient[v1.MoveFeatureRequest, v1.MoveFeatureResponse](
+			httpClient,
+			baseURL+NNXServiceMoveFeatureProcedure,
+			connect.WithSchema(nNXServiceMethods.ByName("MoveFeature")),
 			connect.WithClientOptions(opts...),
 		),
 		createTask: connect.NewClient[v1.CreateTaskRequest, v1.CreateTaskResponse](
@@ -590,9 +610,11 @@ type nNXServiceClient struct {
 	createProject            *connect.Client[v1.CreateProjectRequest, v1.CreateProjectResponse]
 	updateProject            *connect.Client[v1.UpdateProjectRequest, v1.UpdateProjectResponse]
 	deleteProject            *connect.Client[v1.DeleteProjectRequest, v1.DeleteProjectResponse]
+	moveProject              *connect.Client[v1.MoveProjectRequest, v1.MoveProjectResponse]
 	createFeature            *connect.Client[v1.CreateFeatureRequest, v1.CreateFeatureResponse]
 	updateFeature            *connect.Client[v1.UpdateFeatureRequest, v1.UpdateFeatureResponse]
 	deleteFeature            *connect.Client[v1.DeleteFeatureRequest, v1.DeleteFeatureResponse]
+	moveFeature              *connect.Client[v1.MoveFeatureRequest, v1.MoveFeatureResponse]
 	createTask               *connect.Client[v1.CreateTaskRequest, v1.CreateTaskResponse]
 	updateTask               *connect.Client[v1.UpdateTaskRequest, v1.UpdateTaskResponse]
 	deleteTask               *connect.Client[v1.DeleteTaskRequest, v1.DeleteTaskResponse]
@@ -661,6 +683,11 @@ func (c *nNXServiceClient) DeleteProject(ctx context.Context, req *connect.Reque
 	return c.deleteProject.CallUnary(ctx, req)
 }
 
+// MoveProject calls nnx.v1.NNXService.MoveProject.
+func (c *nNXServiceClient) MoveProject(ctx context.Context, req *connect.Request[v1.MoveProjectRequest]) (*connect.Response[v1.MoveProjectResponse], error) {
+	return c.moveProject.CallUnary(ctx, req)
+}
+
 // CreateFeature calls nnx.v1.NNXService.CreateFeature.
 func (c *nNXServiceClient) CreateFeature(ctx context.Context, req *connect.Request[v1.CreateFeatureRequest]) (*connect.Response[v1.CreateFeatureResponse], error) {
 	return c.createFeature.CallUnary(ctx, req)
@@ -674,6 +701,11 @@ func (c *nNXServiceClient) UpdateFeature(ctx context.Context, req *connect.Reque
 // DeleteFeature calls nnx.v1.NNXService.DeleteFeature.
 func (c *nNXServiceClient) DeleteFeature(ctx context.Context, req *connect.Request[v1.DeleteFeatureRequest]) (*connect.Response[v1.DeleteFeatureResponse], error) {
 	return c.deleteFeature.CallUnary(ctx, req)
+}
+
+// MoveFeature calls nnx.v1.NNXService.MoveFeature.
+func (c *nNXServiceClient) MoveFeature(ctx context.Context, req *connect.Request[v1.MoveFeatureRequest]) (*connect.Response[v1.MoveFeatureResponse], error) {
+	return c.moveFeature.CallUnary(ctx, req)
 }
 
 // CreateTask calls nnx.v1.NNXService.CreateTask.
@@ -894,12 +926,16 @@ type NNXServiceHandler interface {
 	UpdateProject(context.Context, *connect.Request[v1.UpdateProjectRequest]) (*connect.Response[v1.UpdateProjectResponse], error)
 	// DeleteProject は cascade の指定に従って project を削除する。
 	DeleteProject(context.Context, *connect.Request[v1.DeleteProjectRequest]) (*connect.Response[v1.DeleteProjectResponse], error)
+	// MoveProject は project を基準の project の前か後ろへ移す。
+	MoveProject(context.Context, *connect.Request[v1.MoveProjectRequest]) (*connect.Response[v1.MoveProjectResponse], error)
 	// CreateFeature は feature を新規作成する。
 	CreateFeature(context.Context, *connect.Request[v1.CreateFeatureRequest]) (*connect.Response[v1.CreateFeatureResponse], error)
 	// UpdateFeature はリクエストにあるフィールドを既存の feature に適用する。
 	UpdateFeature(context.Context, *connect.Request[v1.UpdateFeatureRequest]) (*connect.Response[v1.UpdateFeatureResponse], error)
 	// DeleteFeature は cascade の指定に従って feature を削除する。
 	DeleteFeature(context.Context, *connect.Request[v1.DeleteFeatureRequest]) (*connect.Response[v1.DeleteFeatureResponse], error)
+	// MoveFeature は feature を同じ project 内の基準の feature の前か後ろへ移す。
+	MoveFeature(context.Context, *connect.Request[v1.MoveFeatureRequest]) (*connect.Response[v1.MoveFeatureResponse], error)
 	// CreateTask は既存の feature の中に task を作成する。
 	CreateTask(context.Context, *connect.Request[v1.CreateTaskRequest]) (*connect.Response[v1.CreateTaskResponse], error)
 	// UpdateTask はリクエストにあるフィールドを既存の task に適用する。
@@ -1021,6 +1057,12 @@ func NewNNXServiceHandler(svc NNXServiceHandler, opts ...connect.HandlerOption) 
 		connect.WithSchema(nNXServiceMethods.ByName("DeleteProject")),
 		connect.WithHandlerOptions(opts...),
 	)
+	nNXServiceMoveProjectHandler := connect.NewUnaryHandler(
+		NNXServiceMoveProjectProcedure,
+		svc.MoveProject,
+		connect.WithSchema(nNXServiceMethods.ByName("MoveProject")),
+		connect.WithHandlerOptions(opts...),
+	)
 	nNXServiceCreateFeatureHandler := connect.NewUnaryHandler(
 		NNXServiceCreateFeatureProcedure,
 		svc.CreateFeature,
@@ -1037,6 +1079,12 @@ func NewNNXServiceHandler(svc NNXServiceHandler, opts ...connect.HandlerOption) 
 		NNXServiceDeleteFeatureProcedure,
 		svc.DeleteFeature,
 		connect.WithSchema(nNXServiceMethods.ByName("DeleteFeature")),
+		connect.WithHandlerOptions(opts...),
+	)
+	nNXServiceMoveFeatureHandler := connect.NewUnaryHandler(
+		NNXServiceMoveFeatureProcedure,
+		svc.MoveFeature,
+		connect.WithSchema(nNXServiceMethods.ByName("MoveFeature")),
 		connect.WithHandlerOptions(opts...),
 	)
 	nNXServiceCreateTaskHandler := connect.NewUnaryHandler(
@@ -1297,12 +1345,16 @@ func NewNNXServiceHandler(svc NNXServiceHandler, opts ...connect.HandlerOption) 
 			nNXServiceUpdateProjectHandler.ServeHTTP(w, r)
 		case NNXServiceDeleteProjectProcedure:
 			nNXServiceDeleteProjectHandler.ServeHTTP(w, r)
+		case NNXServiceMoveProjectProcedure:
+			nNXServiceMoveProjectHandler.ServeHTTP(w, r)
 		case NNXServiceCreateFeatureProcedure:
 			nNXServiceCreateFeatureHandler.ServeHTTP(w, r)
 		case NNXServiceUpdateFeatureProcedure:
 			nNXServiceUpdateFeatureHandler.ServeHTTP(w, r)
 		case NNXServiceDeleteFeatureProcedure:
 			nNXServiceDeleteFeatureHandler.ServeHTTP(w, r)
+		case NNXServiceMoveFeatureProcedure:
+			nNXServiceMoveFeatureHandler.ServeHTTP(w, r)
 		case NNXServiceCreateTaskProcedure:
 			nNXServiceCreateTaskHandler.ServeHTTP(w, r)
 		case NNXServiceUpdateTaskProcedure:
@@ -1414,6 +1466,10 @@ func (UnimplementedNNXServiceHandler) DeleteProject(context.Context, *connect.Re
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("nnx.v1.NNXService.DeleteProject is not implemented"))
 }
 
+func (UnimplementedNNXServiceHandler) MoveProject(context.Context, *connect.Request[v1.MoveProjectRequest]) (*connect.Response[v1.MoveProjectResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("nnx.v1.NNXService.MoveProject is not implemented"))
+}
+
 func (UnimplementedNNXServiceHandler) CreateFeature(context.Context, *connect.Request[v1.CreateFeatureRequest]) (*connect.Response[v1.CreateFeatureResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("nnx.v1.NNXService.CreateFeature is not implemented"))
 }
@@ -1424,6 +1480,10 @@ func (UnimplementedNNXServiceHandler) UpdateFeature(context.Context, *connect.Re
 
 func (UnimplementedNNXServiceHandler) DeleteFeature(context.Context, *connect.Request[v1.DeleteFeatureRequest]) (*connect.Response[v1.DeleteFeatureResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("nnx.v1.NNXService.DeleteFeature is not implemented"))
+}
+
+func (UnimplementedNNXServiceHandler) MoveFeature(context.Context, *connect.Request[v1.MoveFeatureRequest]) (*connect.Response[v1.MoveFeatureResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("nnx.v1.NNXService.MoveFeature is not implemented"))
 }
 
 func (UnimplementedNNXServiceHandler) CreateTask(context.Context, *connect.Request[v1.CreateTaskRequest]) (*connect.Response[v1.CreateTaskResponse], error) {

@@ -45,6 +45,7 @@ type Feature struct {
 	PromptBatch            sql.NullString `json:"prompt_batch"`
 	TaskLabelOverridesJson sql.NullString `json:"task_label_overrides_json"`
 	PromptBatchDesign      sql.NullString `json:"prompt_batch_design"`
+	SortOrder              int64          `json:"sort_order"`
 }
 
 type GithubRepositoryAuthCache struct {
@@ -83,6 +84,7 @@ type Project struct {
 	PromptBatch            sql.NullString `json:"prompt_batch"`
 	TaskLabelOverridesJson sql.NullString `json:"task_label_overrides_json"`
 	PromptBatchDesign      sql.NullString `json:"prompt_batch_design"`
+	SortOrder              int64          `json:"sort_order"`
 }
 
 type PullRequest struct {

@@ -28,11 +28,13 @@ type Repository interface {
 	UpdateProject(ctx context.Context, project domain.Project) (domain.Project, error)
 	GetProject(ctx context.Context, id string) (domain.Project, error)
 	DeleteProject(ctx context.Context, id string, cascade bool) error
+	MoveProject(ctx context.Context, id, anchorID string, after bool) (domain.Project, error)
 
 	CreateFeature(ctx context.Context, title, description, projectID string) (domain.Feature, error)
 	UpdateFeature(ctx context.Context, feature domain.Feature) (domain.Feature, error)
 	GetFeature(ctx context.Context, id string) (domain.Feature, error)
 	DeleteFeature(ctx context.Context, id string, cascade bool) error
+	MoveFeature(ctx context.Context, id, anchorID string, after bool) (domain.Feature, error)
 
 	CreateTaskGroup(ctx context.Context, featureID, name string) (domain.TaskGroup, error)
 	GetTaskGroup(ctx context.Context, id string) (domain.TaskGroup, error)

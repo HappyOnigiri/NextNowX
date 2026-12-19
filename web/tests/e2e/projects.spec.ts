@@ -116,14 +116,12 @@ test("reorders sidebar projects and features and remembers the order", async ({
       hasText: /^(Delivery control showcase|Paused rollout)$/,
     });
 
-  await expect(projectTitles).toHaveText([title, "Delivery platform"]);
-  await project.dragTo(delivery, { targetPosition: { x: 12, y: 24 } });
+  // 新しい project は手動順の末尾に入る。
   await expect(projectTitles).toHaveText(["Delivery platform", title]);
+  await project.dragTo(delivery, { targetPosition: { x: 12, y: 3 } });
+  await expect(projectTitles).toHaveText([title, "Delivery platform"]);
 
-  await expect(featureTitles).toHaveText([
-    "Paused rollout",
-    "Delivery control showcase",
-  ]);
+  // feature の初期順は共有のデモデータに依るので、先に既知の順へ揃える。
   await showcase.dragTo(paused, { targetPosition: { x: 12, y: 3 } });
   await expect(featureTitles).toHaveText([
     "Delivery control showcase",
@@ -135,8 +133,12 @@ test("reorders sidebar projects and features and remembers the order", async ({
     "Paused rollout",
   ]);
 
+  // 並び順はサーバーに保存されるので、ブラウザの保存領域を消しても残る。
+  await page.evaluate(() => {
+    localStorage.clear();
+  });
   await page.reload();
-  await expect(projectTitles).toHaveText(["Delivery platform", title]);
+  await expect(projectTitles).toHaveText([title, "Delivery platform"]);
   await expect(featureTitles).toHaveText([
     "Delivery control showcase",
     "Paused rollout",
@@ -151,6 +153,11 @@ test("reorders sidebar projects and features and remembers the order", async ({
   ]);
   await showcase.press("Escape");
   await expect(showcase).toHaveAttribute("aria-pressed", "false");
+  await page.reload();
+  await expect(featureTitles).toHaveText([
+    "Paused rollout",
+    "Delivery control showcase",
+  ]);
 });
 
 test("archives a project and makes its feature read-only", async ({ page }) => {

@@ -46,6 +46,10 @@ task の JSON は種類を `kind`（`development` または `work`）で返す�
 `show GROUP_ID` はグループの公開 ID から同じ項目を返す。
 グループの一覧は名前順で、所属するタスクがないグループも含む。
 
+`project move PROJECT_ID` と `feature move FEATURE_ID` は、`--before ID` と `--after ID` のちょうど一方で基準の項目を指定し、その前か後ろへ移す。
+`feature move` の基準は同じ project の feature に限る。`--json` は移動後のエンティティを返す。
+`nnx project`、`nnx feature`、`snapshot` の一覧はこの手動順で並ぶ。順の規則は [domain.md](domain.md) にある。
+
 変更操作は非対話のままにし、人とコーディングエージェントが同じ操作面を使えるようにする。
 変更対象が存在しない場合は、成功した no-op として報告せず失敗させる。
 参照されたデータを破壊的にたどる操作には、明示的な cascade の指定を必要とする。

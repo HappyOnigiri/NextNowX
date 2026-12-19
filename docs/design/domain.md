@@ -47,6 +47,17 @@ blocked な task は batch での引き渡しのために未解決の blocker �
 
 task の表示ラベルは [task-labels.md](task-labels.md) の階層設定から解決する。ラベルの変更は表示だけに影響し、依存の充足、ready、完了判定は安定したドメイン値を使う。
 
+## 並び順
+
+project と feature は手動の並び順を持ち、サーバーが保存する。WebUI のサイドバーと CLI は同じ順を読み書きする。
+project の順は全体で 1 つ、feature の順は project ごとに 1 つある。
+一覧（snapshot、`nnx project`、`nnx feature`、WebUI）はこの順で返す。project は archive 済みを後ろに置き、その中で手動順に並べる。
+全 feature の一覧は archive 済みの feature を後ろに置き、その中で所属する project の順、続けて feature の手動順に並べる。
+新しく作った project と feature、および別の project へ移した feature は、移動先の末尾に置く。
+並べ替えは、同じ並びに属する基準の項目の前か後ろを指定する。自分自身や別の project の feature を基準にした指定は `invalid_position` で拒否する。
+並べ替えは内容の変更ではないので、`updated_at` を変えない。
+archive 済みの扱いは [archive.md](archive.md) にある。
+
 ## タスクグループ
 
 グループは 1 つの feature に属し、タスクは同じ feature のグループに 1 つまで所属できる。
