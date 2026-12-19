@@ -542,6 +542,8 @@ func protoDomainErrorCode(value domain.DomainErrorCode) nnxv1.DomainErrorCode {
 		return nnxv1.DomainErrorCode_DOMAIN_ERROR_CODE_INVALID_DOCUMENT_URL
 	case domain.DomainErrorCodeInvalidParent:
 		return nnxv1.DomainErrorCode_DOMAIN_ERROR_CODE_INVALID_PARENT
+	case domain.DomainErrorCodeInvalidPosition:
+		return nnxv1.DomainErrorCode_DOMAIN_ERROR_CODE_INVALID_POSITION
 	case domain.DomainErrorCodeInvalidPullRequestURL:
 		return nnxv1.DomainErrorCode_DOMAIN_ERROR_CODE_INVALID_PULL_REQUEST_URL
 	case domain.DomainErrorCodeInvalidTaskKind:

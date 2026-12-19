@@ -35,6 +35,7 @@ func (s *state) projectCommand() *cobra.Command {
 		s.projectLabelCommand(),
 		s.projectArchiveCommand(true),
 		s.projectArchiveCommand(false),
+		s.projectMoveCommand(),
 		s.projectDeleteCommand(),
 	)
 	return command
@@ -138,6 +139,31 @@ func (s *state) projectArchiveCommand(archived bool) *cobra.Command {
 			return s.write(value, renderMessage("%s project %s (%s).", action, value.ID, value.Title))
 		},
 	}
+}
+
+func (s *state) projectMoveCommand() *cobra.Command {
+	var before, after string
+	command := &cobra.Command{
+		Use:   "move PROJECT_ID (--before PROJECT_ID | --after PROJECT_ID)",
+		Short: "Move a project before or after another project",
+		Long: "Move a project before or after another project.\n\n" +
+			"The order is shared with the WebUI sidebar and decides the order of nnx project.\n" +
+			"Archived projects cannot be moved or used as the reference.",
+		Example: "nnx project move P-2 --before P-1\nnnx project move P-2 --after P-3",
+		Args:    cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			value, err := s.service.MoveProject(cmd.Context(), args[0], domain.Position{Before: before, After: after})
+			if err != nil {
+				return err
+			}
+			return s.write(value, renderMessage("Moved project %s (%s).", value.ID, value.Title))
+		},
+	}
+	command.Flags().StringVar(&before, "before", "", "project ID to place the project before")
+	command.Flags().StringVar(&after, "after", "", "project ID to place the project after")
+	command.MarkFlagsMutuallyExclusive("before", "after")
+	command.MarkFlagsOneRequired("before", "after")
+	return command
 }
 
 func (s *state) projectDeleteCommand() *cobra.Command {

@@ -107,6 +107,7 @@ func rpcError(err error) error {
 		domain.DomainErrorCodeInvalidDocument,
 		domain.DomainErrorCodeInvalidDocumentKind,
 		domain.DomainErrorCodeInvalidParent,
+		domain.DomainErrorCodeInvalidPosition,
 		domain.DomainErrorCodeInvalidPullRequestURL,
 		domain.DomainErrorCodeInvalidStatus,
 		domain.DomainErrorCodeInvalidTitle,
@@ -209,6 +210,20 @@ func (h *Handler) DeleteProject(
 	return connect.NewResponse(&nnxv1.DeleteProjectResponse{}), nil
 }
 
+func (h *Handler) MoveProject(
+	ctx context.Context,
+	req *connect.Request[nnxv1.MoveProjectRequest],
+) (*connect.Response[nnxv1.MoveProjectResponse], error) {
+	value, err := h.service.MoveProject(ctx, req.Msg.GetId(), domain.Position{
+		Before: req.Msg.GetBeforeId(),
+		After:  req.Msg.GetAfterId(),
+	})
+	if err != nil {
+		return nil, rpcError(err)
+	}
+	return connect.NewResponse(&nnxv1.MoveProjectResponse{Project: protoProject(value)}), nil
+}
+
 func (h *Handler) CreateFeature(
 	ctx context.Context,
 	req *connect.Request[nnxv1.CreateFeatureRequest],
@@ -246,6 +261,20 @@ func (h *Handler) UpdateFeature(
 		return nil, rpcError(err)
 	}
 	return connect.NewResponse(&nnxv1.UpdateFeatureResponse{Feature: protoFeature(value)}), nil
+}
+
+func (h *Handler) MoveFeature(
+	ctx context.Context,
+	req *connect.Request[nnxv1.MoveFeatureRequest],
+) (*connect.Response[nnxv1.MoveFeatureResponse], error) {
+	value, err := h.service.MoveFeature(ctx, req.Msg.GetId(), domain.Position{
+		Before: req.Msg.GetBeforeId(),
+		After:  req.Msg.GetAfterId(),
+	})
+	if err != nil {
+		return nil, rpcError(err)
+	}
+	return connect.NewResponse(&nnxv1.MoveFeatureResponse{Feature: protoFeature(value)}), nil
 }
 
 func (h *Handler) DeleteFeature(

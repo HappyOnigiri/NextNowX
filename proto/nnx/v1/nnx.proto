@@ -293,6 +293,8 @@ enum DomainErrorCode {
   DOMAIN_ERROR_CODE_INVALID_TASK_GROUP_COLOR = 38;
   // DOMAIN_ERROR_CODE_INVALID_TASK_COLOR はタスクカードの色の書式が不正なことを表す。
   DOMAIN_ERROR_CODE_INVALID_TASK_COLOR = 39;
+  // DOMAIN_ERROR_CODE_INVALID_POSITION は並べ替えの基準がないか、自身や別 project の項目であることを表す。
+  DOMAIN_ERROR_CODE_INVALID_POSITION = 40;
 }
 
 // GitHubAuthMethodType は GitHub のトークンの取得方法を表す。
@@ -750,6 +752,25 @@ message DeleteProjectRequest {
 // DeleteProjectResponse は project が削除されたことを示す。
 message DeleteProjectResponse {}
 
+// MoveProjectRequest は project を基準の project の前か後ろへ移す。
+message MoveProjectRequest {
+  // id は移動する project を示す。
+  string id = 1;
+  // position は移動先を基準の project で指定する。どちらか一方が必須。
+  oneof position {
+    // before_id の project の直前へ移す。
+    string before_id = 2;
+    // after_id の project の直後へ移す。
+    string after_id = 3;
+  }
+}
+
+// MoveProjectResponse は移動後の project を返す。
+message MoveProjectResponse {
+  // project は移動した project。
+  Project project = 1;
+}
+
 // CreateFeatureRequest は feature に必要な値と説明的な値を持つ。
 message CreateFeatureRequest {
   reserved 1;
@@ -810,6 +831,25 @@ message DeleteFeatureRequest {
 
 // DeleteFeatureResponse は feature が削除されたことを示す。
 message DeleteFeatureResponse {}
+
+// MoveFeatureRequest は feature を同じ project 内の基準の feature の前か後ろへ移す。
+message MoveFeatureRequest {
+  // id は移動する feature を示す。
+  string id = 1;
+  // position は移動先を基準の feature で指定する。どちらか一方が必須。
+  oneof position {
+    // before_id の feature の直前へ移す。
+    string before_id = 2;
+    // after_id の feature の直後へ移す。
+    string after_id = 3;
+  }
+}
+
+// MoveFeatureResponse は移動後の feature を返す。
+message MoveFeatureResponse {
+  // feature は移動した feature。
+  Feature feature = 1;
+}
 
 // CreateTaskRequest は feature 内の task の値を持つ。
 message CreateTaskRequest {
@@ -1927,12 +1967,16 @@ service NNXService {
   rpc UpdateProject(UpdateProjectRequest) returns (UpdateProjectResponse);
   // DeleteProject は cascade の指定に従って project を削除する。
   rpc DeleteProject(DeleteProjectRequest) returns (DeleteProjectResponse);
+  // MoveProject は project を基準の project の前か後ろへ移す。
+  rpc MoveProject(MoveProjectRequest) returns (MoveProjectResponse);
   // CreateFeature は feature を新規作成する。
   rpc CreateFeature(CreateFeatureRequest) returns (CreateFeatureResponse);
   // UpdateFeature はリクエストにあるフィールドを既存の feature に適用する。
   rpc UpdateFeature(UpdateFeatureRequest) returns (UpdateFeatureResponse);
   // DeleteFeature は cascade の指定に従って feature を削除する。
   rpc DeleteFeature(DeleteFeatureRequest) returns (DeleteFeatureResponse);
+  // MoveFeature は feature を同じ project 内の基準の feature の前か後ろへ移す。
+  rpc MoveFeature(MoveFeatureRequest) returns (MoveFeatureResponse);
   // CreateTask は既存の feature の中に task を作成する。
   rpc CreateTask(CreateTaskRequest) returns (CreateTaskResponse);
   // UpdateTask はリクエストにあるフィールドを既存の task に適用する。

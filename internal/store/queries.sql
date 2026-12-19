@@ -1,8 +1,17 @@
 -- name: CreateProject :one
 INSERT INTO projects (
   id, public_id, title, description, archived, created_at, updated_at,
-  prompt_design, prompt_implementation, prompt_batch, prompt_batch_design, task_label_overrides_json
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING *;
+  prompt_design, prompt_implementation, prompt_batch, prompt_batch_design, task_label_overrides_json, sort_order
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING *;
+
+-- name: NextProjectSortOrder :one
+SELECT CAST(COALESCE(MAX(sort_order), -1) + 1 AS INTEGER) FROM projects;
+
+-- name: ListProjectsBySortOrder :many
+SELECT * FROM projects ORDER BY sort_order, public_id;
+
+-- name: SetProjectSortOrder :exec
+UPDATE projects SET sort_order=? WHERE id=?;
 
 -- name: GetProject :one
 SELECT * FROM projects WHERE id = ?;
@@ -11,7 +20,7 @@ SELECT * FROM projects WHERE id = ?;
 SELECT * FROM projects WHERE public_id = ?;
 
 -- name: ListProjects :many
-SELECT * FROM projects ORDER BY archived, updated_at DESC, public_id;
+SELECT * FROM projects ORDER BY archived, sort_order, public_id;
 
 -- name: UpdateProject :one
 UPDATE projects SET title=?, description=?, archived=?, updated_at=?,
@@ -26,7 +35,13 @@ SELECT (SELECT COUNT(*) FROM features WHERE features.project_id=sqlc.arg(project
   + (SELECT COUNT(*) FROM documents WHERE documents.project_id=sqlc.arg(project_id)) AS total;
 
 -- name: ListFeaturesByProject :many
-SELECT * FROM features WHERE project_id=? ORDER BY updated_at DESC, public_id;
+SELECT * FROM features WHERE project_id=? ORDER BY sort_order, public_id;
+
+-- name: NextFeatureSortOrder :one
+SELECT CAST(COALESCE(MAX(sort_order), -1) + 1 AS INTEGER) FROM features WHERE project_id=?;
+
+-- name: SetFeatureSortOrder :exec
+UPDATE features SET sort_order=? WHERE id=?;
 
 -- name: DeleteDocumentsForProject :exec
 DELETE FROM documents WHERE project_id=?;
@@ -34,8 +49,8 @@ DELETE FROM documents WHERE project_id=?;
 -- name: CreateFeature :one
 INSERT INTO features (
   id, public_id, title, description, status, status_auto, archived, project_id, created_at, updated_at,
-  prompt_design, prompt_implementation, prompt_batch, prompt_batch_design, task_label_overrides_json
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING *;
+  prompt_design, prompt_implementation, prompt_batch, prompt_batch_design, task_label_overrides_json, sort_order
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING *;
 
 -- name: IncrementIDSequence :one
 UPDATE id_sequences SET next_value = next_value + 1 WHERE entity = ? RETURNING next_value;
@@ -47,7 +62,10 @@ SELECT * FROM features WHERE id = ?;
 SELECT * FROM features WHERE public_id = ?;
 
 -- name: ListFeatures :many
-SELECT * FROM features ORDER BY archived, updated_at DESC, public_id;
+SELECT features.* FROM features
+JOIN projects ON projects.id = features.project_id
+ORDER BY features.archived, projects.archived, projects.sort_order, projects.public_id,
+  features.sort_order, features.public_id;
 
 -- name: UpdateFeature :one
 UPDATE features

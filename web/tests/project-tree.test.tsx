@@ -6,6 +6,21 @@ import { webUISettingsKey } from "../src/i18n/settings";
 import { ProjectTree } from "../src/views/ProjectTree";
 import { makeFeature, makeProject } from "./factories";
 
+const moveMocks = vi.hoisted(() => ({
+  moveProject: vi.fn(),
+  moveFeature: vi.fn(),
+}));
+
+vi.mock("../src/api", () => ({
+  mutations: { moveProject: "moveProject", moveFeature: "moveFeature" },
+}));
+
+vi.mock("../src/hooks", () => ({
+  useDomainMutation: (name: "moveProject" | "moveFeature") => ({
+    mutate: moveMocks[name],
+  }),
+}));
+
 vi.mock("@tanstack/react-router", () => ({
   Link: ({
     children,
@@ -67,6 +82,8 @@ describe("ProjectTree", () => {
   afterEach(cleanup);
   beforeEach(() => {
     localStorage.clear();
+    moveMocks.moveProject.mockReset();
+    moveMocks.moveFeature.mockReset();
   });
 
   // ツリーは作業中の集合、つまり進行中のプロジェクトと、その中で進行中の
@@ -170,8 +187,8 @@ describe("ProjectTree", () => {
     expect(stored()).toEqual(["P-1", "P-2"]);
   });
 
-  it("drops at the indicated position and clears the indicator on cancellation", () => {
-    const { container, unmount } = render(tree());
+  it("drops at the indicated position and sends the move to the server", () => {
+    const { container, rerender, unmount } = render(tree());
     const grip = screen.getByRole("button", {
       name: "Reorder Delivery platform",
     });
@@ -191,72 +208,94 @@ describe("ProjectTree", () => {
       ).toHaveAttribute("data-tree-id", "P-2");
       fireEvent.pointerCancel(grip, end);
       expect(container.querySelector("[data-drop-edge]")).toBeNull();
-      expect(localStorage.getItem(webUISettingsKey)).toBeNull();
+      expect(moveMocks.moveProject).not.toHaveBeenCalled();
 
       fireEvent.pointerDown(grip, start);
       fireEvent.pointerMove(grip, end);
       fireEvent.pointerUp(grip, end);
       fireEvent.click(grip, { detail: 1 });
       expect(grip).toHaveAttribute("aria-pressed", "false");
+      expect(moveMocks.moveProject).toHaveBeenCalledWith(
+        { id: "P-1", anchorId: "P-2", edge: "after" },
+        expect.anything(),
+      );
+      // 再取得が届くまでは、並べ替えた順をそのまま出す。
       expect(container.querySelector(".project-link")).toHaveTextContent(
         "Search revamp",
       );
       expect(container.querySelector("[data-drop-edge]")).toBeNull();
+      expect(localStorage.getItem(webUISettingsKey)).toBeNull();
     } finally {
       Reflect.deleteProperty(document, "elementFromPoint");
     }
 
+    // 並び順の正はサーバーなので、サーバーが返した順に従う。
+    rerender(
+      <ProjectTree
+        headingId="nav-projects-heading"
+        projects={[...projects].reverse()}
+        features={features}
+      />,
+    );
+    expect(container.querySelector(".project-link")).toHaveTextContent(
+      "Search revamp",
+    );
     unmount();
     const restored = render(tree());
     expect(restored.container.querySelector(".project-link")).toHaveTextContent(
-      "Search revamp",
+      "Delivery platform",
     );
   });
 
-  it("moves a feature with the keyboard and keeps saved positions for hidden features", () => {
+  it("moves a feature with the keyboard relative to its visible neighbour", () => {
     const later = makeFeature({
       id: "F-5",
       title: "Returns",
       projectId: "P-1",
     });
-    const allFeatures = [...features, later];
-    localStorage.setItem(
-      webUISettingsKey,
-      JSON.stringify({ sidebarOrder: { "P-1": ["F-1", "F-2", "F-5"] } }),
-    );
-    const { container, rerender } = render(
+    const { container } = render(
       <ProjectTree
         headingId="heading"
         projects={projects}
-        features={allFeatures}
+        features={[...features, later]}
       />,
     );
     const grip = screen.getByRole("button", { name: "Reorder Returns" });
     fireEvent.click(grip);
     fireEvent.keyDown(grip, { key: "ArrowUp" });
     expect(grip).toHaveFocus();
+    expect(moveMocks.moveFeature).toHaveBeenCalledWith(
+      { id: "F-5", anchorId: "F-1", edge: "before" },
+      expect.anything(),
+    );
     expect(
       screen.getByText("Returns moved to position 1 of 2."),
     ).toBeInTheDocument();
-    fireEvent.blur(grip);
-    expect(grip).toHaveAttribute("aria-pressed", "false");
-
-    rerender(
-      <ProjectTree
-        headingId="heading"
-        projects={projects}
-        features={allFeatures.map((feature) =>
-          feature.id === "F-2"
-            ? { ...feature, archived: false, readOnly: false }
-            : feature,
-        )}
-      />,
-    );
     expect(
       Array.from(
         container.querySelectorAll("#nav-tree-children-P-1 .feature-link span"),
         (label) => label.textContent,
       ),
-    ).toEqual(["Returns", "Legacy checkout", "Checkout"]);
+    ).toEqual(["Returns", "Checkout"]);
+    fireEvent.blur(grip);
+    expect(grip).toHaveAttribute("aria-pressed", "false");
+  });
+
+  it("restores the server order and announces the error when the move fails", () => {
+    moveMocks.moveProject.mockImplementation(
+      (_input: unknown, options: { onError: (error: Error) => void }) => {
+        options.onError(new Error("move refused"));
+      },
+    );
+    const { container } = render(tree());
+    const grip = screen.getByRole("button", {
+      name: "Reorder Search revamp",
+    });
+    fireEvent.click(grip);
+    fireEvent.keyDown(grip, { key: "ArrowUp" });
+    expect(container.querySelector(".project-link")).toHaveTextContent(
+      "Delivery platform",
+    );
+    expect(screen.getByText(/move refused/)).toBeInTheDocument();
   });
 });

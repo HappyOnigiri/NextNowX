@@ -254,6 +254,7 @@ export const errorKeys = {
   [DomainErrorCode.IMPLEMENTATION_PLAN_TOO_LARGE]:
     "error.implementationPlanTooLarge",
   [DomainErrorCode.INVALID_PARENT]: "error.invalidParent",
+  [DomainErrorCode.INVALID_POSITION]: "error.invalidPosition",
   [DomainErrorCode.INVALID_PULL_REQUEST_URL]: "error.invalidPullRequestUrl",
   [DomainErrorCode.INVALID_PROMPT_TEMPLATE]: "error.invalidPromptTemplate",
   [DomainErrorCode.INVALID_TASK_KIND]: "error.invalidTaskKind",

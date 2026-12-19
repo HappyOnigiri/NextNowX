@@ -17,6 +17,7 @@ const (
 	DomainErrorCodeInvalidDocument             DomainErrorCode = "invalid_document"
 	DomainErrorCodeInvalidDocumentKind         DomainErrorCode = "invalid_document_kind"
 	DomainErrorCodeInvalidParent               DomainErrorCode = "invalid_parent"
+	DomainErrorCodeInvalidPosition             DomainErrorCode = "invalid_position"
 	DomainErrorCodeInvalidPullRequestURL       DomainErrorCode = "invalid_pull_request_url"
 	DomainErrorCodeInvalidStatus               DomainErrorCode = "invalid_status"
 	DomainErrorCodeInvalidTaskKind             DomainErrorCode = "invalid_task_kind"

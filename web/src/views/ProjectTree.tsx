@@ -3,13 +3,14 @@ import { GripVertical } from "lucide-react";
 import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
+import { mutations, type MoveInput } from "../api";
 import { isActiveFeature } from "../feature-status";
 import type { Feature, Project } from "../gen/nnx/v1/nnx_pb";
+import { useDomainMutation } from "../hooks";
+import { formatError } from "../i18n/domain";
 import {
   readCollapsedProjects,
-  readSidebarOrder,
   writeCollapsedProjects,
-  writeSidebarOrder,
 } from "../i18n/settings";
 import { featuresInProject } from "../project";
 import { EntityIcon } from "./EntityIcon";
@@ -25,32 +26,49 @@ interface TreeRow {
   features: Feature[];
 }
 
-function ordered<T extends { id: string }>(
-  items: T[],
-  saved: string[] = [],
-): T[] {
-  const remaining = new Map(items.map((item) => [item.id, item]));
-  const result: T[] = [];
-  for (const id of saved) {
-    const item = remaining.get(id);
-    if (item) result.push(item);
-    remaining.delete(id);
-  }
-  return [...result, ...remaining.values()];
+// PendingOrder は送信中の並べ替えを、送信時点のサーバー順（basis）とともに持つ。
+interface PendingOrder {
+  scope: string;
+  basis: string;
+  ids: string[];
 }
 
+function ordered<T extends { id: string }>(items: T[], ids: string[]): T[] {
+  const byID = new Map(items.map((item) => [item.id, item]));
+  const result = ids.flatMap((id) => byID.get(id) ?? []);
+  return result.length === items.length ? result : items;
+}
+
+function orderKey(items: { id: string }[]) {
+  return items.map((item) => item.id).join(" ");
+}
+
+// 並び順の正はサーバーにある。送信から再取得までの間だけ、サーバー順が送信時点
+// のままなら並べ替えた順を出し、サーバー順が変わるか送信に失敗したら捨てる。
 function useSidebarOrder(projects: Project[], features: Feature[]) {
   const { t } = useTranslation();
-  const [order, setOrder] = useState(readSidebarOrder);
+  const [pending, setPending] = useState<PendingOrder>();
   const [announcement, setAnnouncement] = useState("");
-  const rows: TreeRow[] = ordered(projects, order[""]).map((project) => ({
+  const moveProject = useDomainMutation(mutations.moveProject);
+  const moveFeature = useDomainMutation(mutations.moveFeature);
+  function arrange<T extends { id: string }>(scope: string, items: T[]): T[] {
+    if (pending?.scope !== scope || pending.basis !== orderKey(items))
+      return items;
+    return ordered(items, pending.ids);
+  }
+  const rows: TreeRow[] = arrange("", projects).map((project) => ({
     projectId: project.id,
     title: project.title,
-    features: ordered(
+    features: arrange(
+      project.id,
       featuresInProject(features, project.id).filter(isActiveFeature),
-      order[project.id],
     ),
   }));
+
+  function serverOrder(scope: string) {
+    if (scope === "") return orderKey(projects);
+    return orderKey(featuresInProject(features, scope).filter(isActiveFeature));
+  }
 
   function siblings(scope: string) {
     if (scope === "") return rows.map((row) => row.projectId);
@@ -70,15 +88,20 @@ function useSidebarOrder(projects: Project[], features: Feature[]) {
     if (position === ids.indexOf(id)) return;
     next.splice(position, 0, id);
 
-    // 非表示になった項目にも、表示に戻ったときのために保存済みの位置を残す。
-    const slots = new Set([...(order[scope] ?? []), ...ids]);
-    const replacements = new Map(ids.map((id, index) => [id, next[index]]));
-    const saved = Array.from(slots, (slot) => replacements.get(slot) ?? slot);
-    setOrder({ ...order, [scope]: saved });
-    writeSidebarOrder(scope, saved);
+    const basis = serverOrder(scope);
+    setPending({ scope, basis, ids: next });
+    const input: MoveInput = { id, anchorId: drop.id, edge: drop.edge };
+    const options = {
+      onError: (error: Error) => {
+        setPending((current) => (current?.ids === next ? undefined : current));
+        setAnnouncement(formatError(error, t));
+      },
+    };
     setAnnouncement(
       t("nav.reordered", { title, position: position + 1, total: ids.length }),
     );
+    if (scope === "") moveProject.mutate(input, options);
+    else moveFeature.mutate(input, options);
   }
 
   function moveBy(item: SidebarItem, delta: number) {

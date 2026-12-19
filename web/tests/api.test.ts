@@ -37,6 +37,8 @@ const apiMocks = vi.hoisted(() => {
     createFeature: vi.fn(),
     updateFeature: vi.fn(),
     deleteFeature: vi.fn(),
+    moveProject: vi.fn(),
+    moveFeature: vi.fn(),
     createTaskGroup: vi.fn(),
     updateTaskGroup: vi.fn(),
     deleteTaskGroup: vi.fn(),
@@ -124,6 +126,24 @@ describe("RPC API wrappers", () => {
     );
     expect(apiMocks.client.updateTask).toHaveBeenCalledWith(
       expect.objectContaining({ id: "T-1", groupId: "" }),
+    );
+  });
+
+  it("sends a move as exactly one of before_id and after_id", async () => {
+    await mutations.moveProject({ id: "P-2", anchorId: "P-1", edge: "before" });
+    await mutations.moveFeature({ id: "F-3", anchorId: "F-1", edge: "after" });
+
+    expect(apiMocks.client.moveProject).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: "P-2",
+        position: { case: "beforeId", value: "P-1" },
+      }),
+    );
+    expect(apiMocks.client.moveFeature).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: "F-3",
+        position: { case: "afterId", value: "F-1" },
+      }),
     );
   });
 

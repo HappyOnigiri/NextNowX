@@ -77,6 +77,10 @@ func (s *Store) CreateProject(ctx context.Context, title, description string) (d
 	if err != nil {
 		return domain.Project{}, err
 	}
+	sortOrder, err := q.NextProjectSortOrder(ctx)
+	if err != nil {
+		return domain.Project{}, err
+	}
 	now := timestamp(s.now())
 	value, err := q.CreateProject(ctx, db.CreateProjectParams{
 		ID:                     uuid.NewString(),
@@ -91,6 +95,7 @@ func (s *Store) CreateProject(ctx context.Context, title, description string) (d
 		PromptBatch:            nullString(""),
 		PromptBatchDesign:      nullString(""),
 		TaskLabelOverridesJson: nullTaskLabelOverrides(nil),
+		SortOrder:              sortOrder,
 	})
 	if err != nil {
 		return domain.Project{}, fmt.Errorf("create project: %w", err)
@@ -196,6 +201,10 @@ func (s *Store) CreateFeature(
 	if err != nil {
 		return domain.Feature{}, err
 	}
+	sortOrder, err := q.NextFeatureSortOrder(ctx, project)
+	if err != nil {
+		return domain.Feature{}, err
+	}
 	now := timestamp(s.now())
 	status, statusAuto := storedFeatureStatus(domain.FeatureStatusAuto)
 	params := db.CreateFeatureParams{
@@ -213,6 +222,7 @@ func (s *Store) CreateFeature(
 		PromptBatch:            nullString(""),
 		PromptBatchDesign:      nullString(""),
 		TaskLabelOverridesJson: nullTaskLabelOverrides(nil),
+		SortOrder:              sortOrder,
 	}
 	value, err := q.CreateFeature(ctx, params)
 	if err != nil {
@@ -237,19 +247,32 @@ func featureProjectPublicID(ctx context.Context, q *db.Queries, value db.Feature
 	return publicProjectID(ctx, q, value.ProjectID)
 }
 
+// UpdateFeature は project が変わったときだけ、feature を移動先の末尾へ置く。
 func (s *Store) UpdateFeature(ctx context.Context, feature domain.Feature) (domain.Feature, error) {
-	q := db.New(s.db)
-	storageID := feature.StorageID
-	if storageID == "" {
-		value, err := q.GetFeatureByPublicID(ctx, feature.ID)
-		if err != nil {
-			return domain.Feature{}, mapNotFound(err, "feature", feature.ID)
-		}
-		storageID = value.ID
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return domain.Feature{}, err
 	}
+	defer func() { _ = tx.Rollback() }()
+	q := db.New(tx)
+	current, err := q.GetFeatureByPublicID(ctx, feature.ID)
+	if err != nil {
+		return domain.Feature{}, mapNotFound(err, "feature", feature.ID)
+	}
+	storageID := current.ID
 	project, err := projectStorageID(ctx, q, feature.ProjectID)
 	if err != nil {
 		return domain.Feature{}, err
+	}
+	if project != current.ProjectID {
+		sortOrder, err := q.NextFeatureSortOrder(ctx, project)
+		if err != nil {
+			return domain.Feature{}, err
+		}
+		params := db.SetFeatureSortOrderParams{SortOrder: sortOrder, ID: storageID}
+		if err := q.SetFeatureSortOrder(ctx, params); err != nil {
+			return domain.Feature{}, err
+		}
 	}
 	status, statusAuto := storedFeatureStatus(feature.Status)
 	params := db.UpdateFeatureParams{
@@ -268,7 +291,13 @@ func (s *Store) UpdateFeature(ctx context.Context, feature domain.Feature) (doma
 		ID:                     storageID,
 	}
 	value, err := q.UpdateFeature(ctx, params)
-	return domainFeature(value, feature.ProjectID), mapNotFound(err, "feature", feature.ID)
+	if err != nil {
+		return domain.Feature{}, mapNotFound(err, "feature", feature.ID)
+	}
+	if err := tx.Commit(); err != nil {
+		return domain.Feature{}, err
+	}
+	return domainFeature(value, feature.ProjectID), nil
 }
 
 func (s *Store) CreateTask(

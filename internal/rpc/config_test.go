@@ -293,6 +293,14 @@ func (noopRepository) DeleteFeature(context.Context, string, bool) error {
 	return errors.New("not implemented")
 }
 
+func (noopRepository) MoveProject(context.Context, string, string, bool) (domain.Project, error) {
+	return domain.Project{}, errors.New("not implemented")
+}
+
+func (noopRepository) MoveFeature(context.Context, string, string, bool) (domain.Feature, error) {
+	return domain.Feature{}, errors.New("not implemented")
+}
+
 func (noopRepository) CreateTaskGroup(context.Context, string, string) (domain.TaskGroup, error) {
 	return domain.TaskGroup{}, errors.New("not implemented")
 }

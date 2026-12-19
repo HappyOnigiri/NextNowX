@@ -874,6 +874,8 @@ const (
 	DomainErrorCode_DOMAIN_ERROR_CODE_INVALID_TASK_GROUP_COLOR DomainErrorCode = 38
 	// DOMAIN_ERROR_CODE_INVALID_TASK_COLOR はタスクカードの色の書式が不正なことを表す。
 	DomainErrorCode_DOMAIN_ERROR_CODE_INVALID_TASK_COLOR DomainErrorCode = 39
+	// DOMAIN_ERROR_CODE_INVALID_POSITION は並べ替えの基準がないか、自身や別 project の項目であることを表す。
+	DomainErrorCode_DOMAIN_ERROR_CODE_INVALID_POSITION DomainErrorCode = 40
 )
 
 // Enum value maps for DomainErrorCode.
@@ -913,6 +915,7 @@ var (
 		37: "DOMAIN_ERROR_CODE_DUPLICATE_TASK_GROUP_NAME",
 		38: "DOMAIN_ERROR_CODE_INVALID_TASK_GROUP_COLOR",
 		39: "DOMAIN_ERROR_CODE_INVALID_TASK_COLOR",
+		40: "DOMAIN_ERROR_CODE_INVALID_POSITION",
 	}
 	DomainErrorCode_value = map[string]int32{
 		"DOMAIN_ERROR_CODE_UNSPECIFIED":                   0,
@@ -949,6 +952,7 @@ var (
 		"DOMAIN_ERROR_CODE_DUPLICATE_TASK_GROUP_NAME":     37,
 		"DOMAIN_ERROR_CODE_INVALID_TASK_GROUP_COLOR":      38,
 		"DOMAIN_ERROR_CODE_INVALID_TASK_COLOR":            39,
+		"DOMAIN_ERROR_CODE_INVALID_POSITION":              40,
 	}
 )
 
@@ -3428,6 +3432,148 @@ func (*DeleteProjectResponse) Descriptor() ([]byte, []int) {
 	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{26}
 }
 
+// MoveProjectRequest は project を基準の project の前か後ろへ移す。
+type MoveProjectRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// id は移動する project を示す。
+	Id string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	// position は移動先を基準の project で指定する。どちらか一方が必須。
+	//
+	// Types that are valid to be assigned to Position:
+	//
+	//	*MoveProjectRequest_BeforeId
+	//	*MoveProjectRequest_AfterId
+	Position      isMoveProjectRequest_Position `protobuf_oneof:"position"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MoveProjectRequest) Reset() {
+	*x = MoveProjectRequest{}
+	mi := &file_nnx_v1_nnx_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MoveProjectRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MoveProjectRequest) ProtoMessage() {}
+
+func (x *MoveProjectRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_nnx_v1_nnx_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MoveProjectRequest.ProtoReflect.Descriptor instead.
+func (*MoveProjectRequest) Descriptor() ([]byte, []int) {
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{27}
+}
+
+func (x *MoveProjectRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *MoveProjectRequest) GetPosition() isMoveProjectRequest_Position {
+	if x != nil {
+		return x.Position
+	}
+	return nil
+}
+
+func (x *MoveProjectRequest) GetBeforeId() string {
+	if x != nil {
+		if x, ok := x.Position.(*MoveProjectRequest_BeforeId); ok {
+			return x.BeforeId
+		}
+	}
+	return ""
+}
+
+func (x *MoveProjectRequest) GetAfterId() string {
+	if x != nil {
+		if x, ok := x.Position.(*MoveProjectRequest_AfterId); ok {
+			return x.AfterId
+		}
+	}
+	return ""
+}
+
+type isMoveProjectRequest_Position interface {
+	isMoveProjectRequest_Position()
+}
+
+type MoveProjectRequest_BeforeId struct {
+	// before_id の project の直前へ移す。
+	BeforeId string `protobuf:"bytes,2,opt,name=before_id,json=beforeId,proto3,oneof"`
+}
+
+type MoveProjectRequest_AfterId struct {
+	// after_id の project の直後へ移す。
+	AfterId string `protobuf:"bytes,3,opt,name=after_id,json=afterId,proto3,oneof"`
+}
+
+func (*MoveProjectRequest_BeforeId) isMoveProjectRequest_Position() {}
+
+func (*MoveProjectRequest_AfterId) isMoveProjectRequest_Position() {}
+
+// MoveProjectResponse は移動後の project を返す。
+type MoveProjectResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// project は移動した project。
+	Project       *Project `protobuf:"bytes,1,opt,name=project,proto3" json:"project,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MoveProjectResponse) Reset() {
+	*x = MoveProjectResponse{}
+	mi := &file_nnx_v1_nnx_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MoveProjectResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MoveProjectResponse) ProtoMessage() {}
+
+func (x *MoveProjectResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_nnx_v1_nnx_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MoveProjectResponse.ProtoReflect.Descriptor instead.
+func (*MoveProjectResponse) Descriptor() ([]byte, []int) {
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{28}
+}
+
+func (x *MoveProjectResponse) GetProject() *Project {
+	if x != nil {
+		return x.Project
+	}
+	return nil
+}
+
 // CreateFeatureRequest は feature に必要な値と説明的な値を持つ。
 type CreateFeatureRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -3444,7 +3590,7 @@ type CreateFeatureRequest struct {
 
 func (x *CreateFeatureRequest) Reset() {
 	*x = CreateFeatureRequest{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[27]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3456,7 +3602,7 @@ func (x *CreateFeatureRequest) String() string {
 func (*CreateFeatureRequest) ProtoMessage() {}
 
 func (x *CreateFeatureRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[27]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3469,7 +3615,7 @@ func (x *CreateFeatureRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateFeatureRequest.ProtoReflect.Descriptor instead.
 func (*CreateFeatureRequest) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{27}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *CreateFeatureRequest) GetTitle() string {
@@ -3504,7 +3650,7 @@ type CreateFeatureResponse struct {
 
 func (x *CreateFeatureResponse) Reset() {
 	*x = CreateFeatureResponse{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[28]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3516,7 +3662,7 @@ func (x *CreateFeatureResponse) String() string {
 func (*CreateFeatureResponse) ProtoMessage() {}
 
 func (x *CreateFeatureResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[28]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3529,7 +3675,7 @@ func (x *CreateFeatureResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateFeatureResponse.ProtoReflect.Descriptor instead.
 func (*CreateFeatureResponse) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{28}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *CreateFeatureResponse) GetFeature() *Feature {
@@ -3567,7 +3713,7 @@ type UpdateFeatureRequest struct {
 
 func (x *UpdateFeatureRequest) Reset() {
 	*x = UpdateFeatureRequest{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[29]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3579,7 +3725,7 @@ func (x *UpdateFeatureRequest) String() string {
 func (*UpdateFeatureRequest) ProtoMessage() {}
 
 func (x *UpdateFeatureRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[29]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3592,7 +3738,7 @@ func (x *UpdateFeatureRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateFeatureRequest.ProtoReflect.Descriptor instead.
 func (*UpdateFeatureRequest) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{29}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *UpdateFeatureRequest) GetId() string {
@@ -3662,7 +3808,7 @@ type UpdateFeatureResponse struct {
 
 func (x *UpdateFeatureResponse) Reset() {
 	*x = UpdateFeatureResponse{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[30]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3674,7 +3820,7 @@ func (x *UpdateFeatureResponse) String() string {
 func (*UpdateFeatureResponse) ProtoMessage() {}
 
 func (x *UpdateFeatureResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[30]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3687,7 +3833,7 @@ func (x *UpdateFeatureResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateFeatureResponse.ProtoReflect.Descriptor instead.
 func (*UpdateFeatureResponse) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{30}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *UpdateFeatureResponse) GetFeature() *Feature {
@@ -3710,7 +3856,7 @@ type DeleteFeatureRequest struct {
 
 func (x *DeleteFeatureRequest) Reset() {
 	*x = DeleteFeatureRequest{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[31]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3722,7 +3868,7 @@ func (x *DeleteFeatureRequest) String() string {
 func (*DeleteFeatureRequest) ProtoMessage() {}
 
 func (x *DeleteFeatureRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[31]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3735,7 +3881,7 @@ func (x *DeleteFeatureRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteFeatureRequest.ProtoReflect.Descriptor instead.
 func (*DeleteFeatureRequest) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{31}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *DeleteFeatureRequest) GetId() string {
@@ -3761,7 +3907,7 @@ type DeleteFeatureResponse struct {
 
 func (x *DeleteFeatureResponse) Reset() {
 	*x = DeleteFeatureResponse{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[32]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3773,7 +3919,7 @@ func (x *DeleteFeatureResponse) String() string {
 func (*DeleteFeatureResponse) ProtoMessage() {}
 
 func (x *DeleteFeatureResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[32]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3786,7 +3932,149 @@ func (x *DeleteFeatureResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteFeatureResponse.ProtoReflect.Descriptor instead.
 func (*DeleteFeatureResponse) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{32}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{34}
+}
+
+// MoveFeatureRequest は feature を同じ project 内の基準の feature の前か後ろへ移す。
+type MoveFeatureRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// id は移動する feature を示す。
+	Id string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	// position は移動先を基準の feature で指定する。どちらか一方が必須。
+	//
+	// Types that are valid to be assigned to Position:
+	//
+	//	*MoveFeatureRequest_BeforeId
+	//	*MoveFeatureRequest_AfterId
+	Position      isMoveFeatureRequest_Position `protobuf_oneof:"position"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MoveFeatureRequest) Reset() {
+	*x = MoveFeatureRequest{}
+	mi := &file_nnx_v1_nnx_proto_msgTypes[35]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MoveFeatureRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MoveFeatureRequest) ProtoMessage() {}
+
+func (x *MoveFeatureRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_nnx_v1_nnx_proto_msgTypes[35]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MoveFeatureRequest.ProtoReflect.Descriptor instead.
+func (*MoveFeatureRequest) Descriptor() ([]byte, []int) {
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{35}
+}
+
+func (x *MoveFeatureRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *MoveFeatureRequest) GetPosition() isMoveFeatureRequest_Position {
+	if x != nil {
+		return x.Position
+	}
+	return nil
+}
+
+func (x *MoveFeatureRequest) GetBeforeId() string {
+	if x != nil {
+		if x, ok := x.Position.(*MoveFeatureRequest_BeforeId); ok {
+			return x.BeforeId
+		}
+	}
+	return ""
+}
+
+func (x *MoveFeatureRequest) GetAfterId() string {
+	if x != nil {
+		if x, ok := x.Position.(*MoveFeatureRequest_AfterId); ok {
+			return x.AfterId
+		}
+	}
+	return ""
+}
+
+type isMoveFeatureRequest_Position interface {
+	isMoveFeatureRequest_Position()
+}
+
+type MoveFeatureRequest_BeforeId struct {
+	// before_id の feature の直前へ移す。
+	BeforeId string `protobuf:"bytes,2,opt,name=before_id,json=beforeId,proto3,oneof"`
+}
+
+type MoveFeatureRequest_AfterId struct {
+	// after_id の feature の直後へ移す。
+	AfterId string `protobuf:"bytes,3,opt,name=after_id,json=afterId,proto3,oneof"`
+}
+
+func (*MoveFeatureRequest_BeforeId) isMoveFeatureRequest_Position() {}
+
+func (*MoveFeatureRequest_AfterId) isMoveFeatureRequest_Position() {}
+
+// MoveFeatureResponse は移動後の feature を返す。
+type MoveFeatureResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// feature は移動した feature。
+	Feature       *Feature `protobuf:"bytes,1,opt,name=feature,proto3" json:"feature,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MoveFeatureResponse) Reset() {
+	*x = MoveFeatureResponse{}
+	mi := &file_nnx_v1_nnx_proto_msgTypes[36]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MoveFeatureResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MoveFeatureResponse) ProtoMessage() {}
+
+func (x *MoveFeatureResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_nnx_v1_nnx_proto_msgTypes[36]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MoveFeatureResponse.ProtoReflect.Descriptor instead.
+func (*MoveFeatureResponse) Descriptor() ([]byte, []int) {
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{36}
+}
+
+func (x *MoveFeatureResponse) GetFeature() *Feature {
+	if x != nil {
+		return x.Feature
+	}
+	return nil
 }
 
 // CreateTaskRequest は feature 内の task の値を持つ。
@@ -3808,7 +4096,7 @@ type CreateTaskRequest struct {
 
 func (x *CreateTaskRequest) Reset() {
 	*x = CreateTaskRequest{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[33]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3820,7 +4108,7 @@ func (x *CreateTaskRequest) String() string {
 func (*CreateTaskRequest) ProtoMessage() {}
 
 func (x *CreateTaskRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[33]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3833,7 +4121,7 @@ func (x *CreateTaskRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateTaskRequest.ProtoReflect.Descriptor instead.
 func (*CreateTaskRequest) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{33}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *CreateTaskRequest) GetFeatureId() string {
@@ -3882,7 +4170,7 @@ type CreateTaskResponse struct {
 
 func (x *CreateTaskResponse) Reset() {
 	*x = CreateTaskResponse{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[34]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3894,7 +4182,7 @@ func (x *CreateTaskResponse) String() string {
 func (*CreateTaskResponse) ProtoMessage() {}
 
 func (x *CreateTaskResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[34]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3907,7 +4195,7 @@ func (x *CreateTaskResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateTaskResponse.ProtoReflect.Descriptor instead.
 func (*CreateTaskResponse) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{34}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *CreateTaskResponse) GetTask() *Task {
@@ -3941,7 +4229,7 @@ type UpdateTaskRequest struct {
 
 func (x *UpdateTaskRequest) Reset() {
 	*x = UpdateTaskRequest{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[35]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3953,7 +4241,7 @@ func (x *UpdateTaskRequest) String() string {
 func (*UpdateTaskRequest) ProtoMessage() {}
 
 func (x *UpdateTaskRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[35]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3966,7 +4254,7 @@ func (x *UpdateTaskRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateTaskRequest.ProtoReflect.Descriptor instead.
 func (*UpdateTaskRequest) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{35}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *UpdateTaskRequest) GetId() string {
@@ -4029,7 +4317,7 @@ type UpdateTaskResponse struct {
 
 func (x *UpdateTaskResponse) Reset() {
 	*x = UpdateTaskResponse{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[36]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4041,7 +4329,7 @@ func (x *UpdateTaskResponse) String() string {
 func (*UpdateTaskResponse) ProtoMessage() {}
 
 func (x *UpdateTaskResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[36]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4054,7 +4342,7 @@ func (x *UpdateTaskResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateTaskResponse.ProtoReflect.Descriptor instead.
 func (*UpdateTaskResponse) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{36}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *UpdateTaskResponse) GetTask() *Task {
@@ -4077,7 +4365,7 @@ type DeleteTaskRequest struct {
 
 func (x *DeleteTaskRequest) Reset() {
 	*x = DeleteTaskRequest{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[37]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4089,7 +4377,7 @@ func (x *DeleteTaskRequest) String() string {
 func (*DeleteTaskRequest) ProtoMessage() {}
 
 func (x *DeleteTaskRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[37]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4102,7 +4390,7 @@ func (x *DeleteTaskRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteTaskRequest.ProtoReflect.Descriptor instead.
 func (*DeleteTaskRequest) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{37}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *DeleteTaskRequest) GetId() string {
@@ -4128,7 +4416,7 @@ type DeleteTaskResponse struct {
 
 func (x *DeleteTaskResponse) Reset() {
 	*x = DeleteTaskResponse{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[38]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4140,7 +4428,7 @@ func (x *DeleteTaskResponse) String() string {
 func (*DeleteTaskResponse) ProtoMessage() {}
 
 func (x *DeleteTaskResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[38]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4153,7 +4441,7 @@ func (x *DeleteTaskResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteTaskResponse.ProtoReflect.Descriptor instead.
 func (*DeleteTaskResponse) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{38}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{42}
 }
 
 // TaskGroup は 1 つの feature 内でタスクをまとめる。
@@ -4173,7 +4461,7 @@ type TaskGroup struct {
 
 func (x *TaskGroup) Reset() {
 	*x = TaskGroup{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[39]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4185,7 +4473,7 @@ func (x *TaskGroup) String() string {
 func (*TaskGroup) ProtoMessage() {}
 
 func (x *TaskGroup) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[39]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4198,7 +4486,7 @@ func (x *TaskGroup) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TaskGroup.ProtoReflect.Descriptor instead.
 func (*TaskGroup) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{39}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *TaskGroup) GetId() string {
@@ -4242,7 +4530,7 @@ type CreateTaskGroupRequest struct {
 
 func (x *CreateTaskGroupRequest) Reset() {
 	*x = CreateTaskGroupRequest{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[40]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4254,7 +4542,7 @@ func (x *CreateTaskGroupRequest) String() string {
 func (*CreateTaskGroupRequest) ProtoMessage() {}
 
 func (x *CreateTaskGroupRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[40]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4267,7 +4555,7 @@ func (x *CreateTaskGroupRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateTaskGroupRequest.ProtoReflect.Descriptor instead.
 func (*CreateTaskGroupRequest) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{40}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *CreateTaskGroupRequest) GetFeatureId() string {
@@ -4295,7 +4583,7 @@ type CreateTaskGroupResponse struct {
 
 func (x *CreateTaskGroupResponse) Reset() {
 	*x = CreateTaskGroupResponse{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[41]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4307,7 +4595,7 @@ func (x *CreateTaskGroupResponse) String() string {
 func (*CreateTaskGroupResponse) ProtoMessage() {}
 
 func (x *CreateTaskGroupResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[41]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4320,7 +4608,7 @@ func (x *CreateTaskGroupResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateTaskGroupResponse.ProtoReflect.Descriptor instead.
 func (*CreateTaskGroupResponse) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{41}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *CreateTaskGroupResponse) GetTaskGroup() *TaskGroup {
@@ -4345,7 +4633,7 @@ type UpdateTaskGroupRequest struct {
 
 func (x *UpdateTaskGroupRequest) Reset() {
 	*x = UpdateTaskGroupRequest{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[42]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4357,7 +4645,7 @@ func (x *UpdateTaskGroupRequest) String() string {
 func (*UpdateTaskGroupRequest) ProtoMessage() {}
 
 func (x *UpdateTaskGroupRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[42]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4370,7 +4658,7 @@ func (x *UpdateTaskGroupRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateTaskGroupRequest.ProtoReflect.Descriptor instead.
 func (*UpdateTaskGroupRequest) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{42}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *UpdateTaskGroupRequest) GetId() string {
@@ -4405,7 +4693,7 @@ type UpdateTaskGroupResponse struct {
 
 func (x *UpdateTaskGroupResponse) Reset() {
 	*x = UpdateTaskGroupResponse{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[43]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4417,7 +4705,7 @@ func (x *UpdateTaskGroupResponse) String() string {
 func (*UpdateTaskGroupResponse) ProtoMessage() {}
 
 func (x *UpdateTaskGroupResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[43]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4430,7 +4718,7 @@ func (x *UpdateTaskGroupResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateTaskGroupResponse.ProtoReflect.Descriptor instead.
 func (*UpdateTaskGroupResponse) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{43}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *UpdateTaskGroupResponse) GetTaskGroup() *TaskGroup {
@@ -4453,7 +4741,7 @@ type DeleteTaskGroupRequest struct {
 
 func (x *DeleteTaskGroupRequest) Reset() {
 	*x = DeleteTaskGroupRequest{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[44]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4465,7 +4753,7 @@ func (x *DeleteTaskGroupRequest) String() string {
 func (*DeleteTaskGroupRequest) ProtoMessage() {}
 
 func (x *DeleteTaskGroupRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[44]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4478,7 +4766,7 @@ func (x *DeleteTaskGroupRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteTaskGroupRequest.ProtoReflect.Descriptor instead.
 func (*DeleteTaskGroupRequest) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{44}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *DeleteTaskGroupRequest) GetId() string {
@@ -4504,7 +4792,7 @@ type DeleteTaskGroupResponse struct {
 
 func (x *DeleteTaskGroupResponse) Reset() {
 	*x = DeleteTaskGroupResponse{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[45]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4516,7 +4804,7 @@ func (x *DeleteTaskGroupResponse) String() string {
 func (*DeleteTaskGroupResponse) ProtoMessage() {}
 
 func (x *DeleteTaskGroupResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[45]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4529,7 +4817,7 @@ func (x *DeleteTaskGroupResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteTaskGroupResponse.ProtoReflect.Descriptor instead.
 func (*DeleteTaskGroupResponse) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{45}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{49}
 }
 
 // AddDependencyRequest は同じ feature 内に依存の辺を作る。
@@ -4545,7 +4833,7 @@ type AddDependencyRequest struct {
 
 func (x *AddDependencyRequest) Reset() {
 	*x = AddDependencyRequest{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[46]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4557,7 +4845,7 @@ func (x *AddDependencyRequest) String() string {
 func (*AddDependencyRequest) ProtoMessage() {}
 
 func (x *AddDependencyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[46]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4570,7 +4858,7 @@ func (x *AddDependencyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AddDependencyRequest.ProtoReflect.Descriptor instead.
 func (*AddDependencyRequest) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{46}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *AddDependencyRequest) GetBlockerTaskId() string {
@@ -4598,7 +4886,7 @@ type AddDependencyResponse struct {
 
 func (x *AddDependencyResponse) Reset() {
 	*x = AddDependencyResponse{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[47]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4610,7 +4898,7 @@ func (x *AddDependencyResponse) String() string {
 func (*AddDependencyResponse) ProtoMessage() {}
 
 func (x *AddDependencyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[47]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4623,7 +4911,7 @@ func (x *AddDependencyResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AddDependencyResponse.ProtoReflect.Descriptor instead.
 func (*AddDependencyResponse) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{47}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *AddDependencyResponse) GetDependency() *Dependency {
@@ -4646,7 +4934,7 @@ type RemoveDependencyRequest struct {
 
 func (x *RemoveDependencyRequest) Reset() {
 	*x = RemoveDependencyRequest{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[48]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4658,7 +4946,7 @@ func (x *RemoveDependencyRequest) String() string {
 func (*RemoveDependencyRequest) ProtoMessage() {}
 
 func (x *RemoveDependencyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[48]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4671,7 +4959,7 @@ func (x *RemoveDependencyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RemoveDependencyRequest.ProtoReflect.Descriptor instead.
 func (*RemoveDependencyRequest) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{48}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *RemoveDependencyRequest) GetBlockerTaskId() string {
@@ -4697,7 +4985,7 @@ type RemoveDependencyResponse struct {
 
 func (x *RemoveDependencyResponse) Reset() {
 	*x = RemoveDependencyResponse{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[49]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4709,7 +4997,7 @@ func (x *RemoveDependencyResponse) String() string {
 func (*RemoveDependencyResponse) ProtoMessage() {}
 
 func (x *RemoveDependencyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[49]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4722,7 +5010,7 @@ func (x *RemoveDependencyResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RemoveDependencyResponse.ProtoReflect.Descriptor instead.
 func (*RemoveDependencyResponse) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{49}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{53}
 }
 
 // AttachPullRequestRequest は GitHub の pull request を task に紐づける。
@@ -4738,7 +5026,7 @@ type AttachPullRequestRequest struct {
 
 func (x *AttachPullRequestRequest) Reset() {
 	*x = AttachPullRequestRequest{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[50]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4750,7 +5038,7 @@ func (x *AttachPullRequestRequest) String() string {
 func (*AttachPullRequestRequest) ProtoMessage() {}
 
 func (x *AttachPullRequestRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[50]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4763,7 +5051,7 @@ func (x *AttachPullRequestRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AttachPullRequestRequest.ProtoReflect.Descriptor instead.
 func (*AttachPullRequestRequest) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{50}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{54}
 }
 
 func (x *AttachPullRequestRequest) GetTaskId() string {
@@ -4791,7 +5079,7 @@ type AttachPullRequestResponse struct {
 
 func (x *AttachPullRequestResponse) Reset() {
 	*x = AttachPullRequestResponse{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[51]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4803,7 +5091,7 @@ func (x *AttachPullRequestResponse) String() string {
 func (*AttachPullRequestResponse) ProtoMessage() {}
 
 func (x *AttachPullRequestResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[51]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4816,7 +5104,7 @@ func (x *AttachPullRequestResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AttachPullRequestResponse.ProtoReflect.Descriptor instead.
 func (*AttachPullRequestResponse) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{51}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{55}
 }
 
 func (x *AttachPullRequestResponse) GetPullRequest() *PullRequest {
@@ -4837,7 +5125,7 @@ type DetachPullRequestRequest struct {
 
 func (x *DetachPullRequestRequest) Reset() {
 	*x = DetachPullRequestRequest{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[52]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4849,7 +5137,7 @@ func (x *DetachPullRequestRequest) String() string {
 func (*DetachPullRequestRequest) ProtoMessage() {}
 
 func (x *DetachPullRequestRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[52]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4862,7 +5150,7 @@ func (x *DetachPullRequestRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DetachPullRequestRequest.ProtoReflect.Descriptor instead.
 func (*DetachPullRequestRequest) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{52}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{56}
 }
 
 func (x *DetachPullRequestRequest) GetTaskId() string {
@@ -4881,7 +5169,7 @@ type DetachPullRequestResponse struct {
 
 func (x *DetachPullRequestResponse) Reset() {
 	*x = DetachPullRequestResponse{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[53]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4893,7 +5181,7 @@ func (x *DetachPullRequestResponse) String() string {
 func (*DetachPullRequestResponse) ProtoMessage() {}
 
 func (x *DetachPullRequestResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[53]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4906,7 +5194,7 @@ func (x *DetachPullRequestResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DetachPullRequestResponse.ProtoReflect.Descriptor instead.
 func (*DetachPullRequestResponse) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{53}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{57}
 }
 
 // AddDocumentRequest は document の取得元を 1 つの親のもとに登録する。
@@ -4938,7 +5226,7 @@ type AddDocumentRequest struct {
 
 func (x *AddDocumentRequest) Reset() {
 	*x = AddDocumentRequest{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[54]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4950,7 +5238,7 @@ func (x *AddDocumentRequest) String() string {
 func (*AddDocumentRequest) ProtoMessage() {}
 
 func (x *AddDocumentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[54]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4963,7 +5251,7 @@ func (x *AddDocumentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AddDocumentRequest.ProtoReflect.Descriptor instead.
 func (*AddDocumentRequest) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{54}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{58}
 }
 
 func (x *AddDocumentRequest) GetFeatureId() string {
@@ -5078,7 +5366,7 @@ type AddDocumentResponse struct {
 
 func (x *AddDocumentResponse) Reset() {
 	*x = AddDocumentResponse{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[55]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5090,7 +5378,7 @@ func (x *AddDocumentResponse) String() string {
 func (*AddDocumentResponse) ProtoMessage() {}
 
 func (x *AddDocumentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[55]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5103,7 +5391,7 @@ func (x *AddDocumentResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AddDocumentResponse.ProtoReflect.Descriptor instead.
 func (*AddDocumentResponse) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{55}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{59}
 }
 
 func (x *AddDocumentResponse) GetDocument() *Document {
@@ -5124,7 +5412,7 @@ type GetDocumentRequest struct {
 
 func (x *GetDocumentRequest) Reset() {
 	*x = GetDocumentRequest{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[56]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5136,7 +5424,7 @@ func (x *GetDocumentRequest) String() string {
 func (*GetDocumentRequest) ProtoMessage() {}
 
 func (x *GetDocumentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[56]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5149,7 +5437,7 @@ func (x *GetDocumentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetDocumentRequest.ProtoReflect.Descriptor instead.
 func (*GetDocumentRequest) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{56}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{60}
 }
 
 func (x *GetDocumentRequest) GetId() string {
@@ -5172,7 +5460,7 @@ type GetDocumentResponse struct {
 
 func (x *GetDocumentResponse) Reset() {
 	*x = GetDocumentResponse{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[57]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5184,7 +5472,7 @@ func (x *GetDocumentResponse) String() string {
 func (*GetDocumentResponse) ProtoMessage() {}
 
 func (x *GetDocumentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[57]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5197,7 +5485,7 @@ func (x *GetDocumentResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetDocumentResponse.ProtoReflect.Descriptor instead.
 func (*GetDocumentResponse) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{57}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{61}
 }
 
 func (x *GetDocumentResponse) GetDocument() *Document {
@@ -5237,7 +5525,7 @@ type UpdateDocumentRequest struct {
 
 func (x *UpdateDocumentRequest) Reset() {
 	*x = UpdateDocumentRequest{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[58]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5249,7 +5537,7 @@ func (x *UpdateDocumentRequest) String() string {
 func (*UpdateDocumentRequest) ProtoMessage() {}
 
 func (x *UpdateDocumentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[58]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5262,7 +5550,7 @@ func (x *UpdateDocumentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateDocumentRequest.ProtoReflect.Descriptor instead.
 func (*UpdateDocumentRequest) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{58}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{62}
 }
 
 func (x *UpdateDocumentRequest) GetId() string {
@@ -5356,7 +5644,7 @@ type UpdateDocumentResponse struct {
 
 func (x *UpdateDocumentResponse) Reset() {
 	*x = UpdateDocumentResponse{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[59]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5368,7 +5656,7 @@ func (x *UpdateDocumentResponse) String() string {
 func (*UpdateDocumentResponse) ProtoMessage() {}
 
 func (x *UpdateDocumentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[59]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5381,7 +5669,7 @@ func (x *UpdateDocumentResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateDocumentResponse.ProtoReflect.Descriptor instead.
 func (*UpdateDocumentResponse) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{59}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{63}
 }
 
 func (x *UpdateDocumentResponse) GetDocument() *Document {
@@ -5402,7 +5690,7 @@ type DeleteDocumentRequest struct {
 
 func (x *DeleteDocumentRequest) Reset() {
 	*x = DeleteDocumentRequest{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[60]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5414,7 +5702,7 @@ func (x *DeleteDocumentRequest) String() string {
 func (*DeleteDocumentRequest) ProtoMessage() {}
 
 func (x *DeleteDocumentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[60]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5427,7 +5715,7 @@ func (x *DeleteDocumentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteDocumentRequest.ProtoReflect.Descriptor instead.
 func (*DeleteDocumentRequest) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{60}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{64}
 }
 
 func (x *DeleteDocumentRequest) GetId() string {
@@ -5446,7 +5734,7 @@ type DeleteDocumentResponse struct {
 
 func (x *DeleteDocumentResponse) Reset() {
 	*x = DeleteDocumentResponse{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[61]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[65]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5458,7 +5746,7 @@ func (x *DeleteDocumentResponse) String() string {
 func (*DeleteDocumentResponse) ProtoMessage() {}
 
 func (x *DeleteDocumentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[61]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[65]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5471,7 +5759,7 @@ func (x *DeleteDocumentResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteDocumentResponse.ProtoReflect.Descriptor instead.
 func (*DeleteDocumentResponse) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{61}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{65}
 }
 
 // ReadDocumentContentRequest は読み取る登録済み document を示す。
@@ -5485,7 +5773,7 @@ type ReadDocumentContentRequest struct {
 
 func (x *ReadDocumentContentRequest) Reset() {
 	*x = ReadDocumentContentRequest{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[62]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[66]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5497,7 +5785,7 @@ func (x *ReadDocumentContentRequest) String() string {
 func (*ReadDocumentContentRequest) ProtoMessage() {}
 
 func (x *ReadDocumentContentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[62]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[66]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5510,7 +5798,7 @@ func (x *ReadDocumentContentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReadDocumentContentRequest.ProtoReflect.Descriptor instead.
 func (*ReadDocumentContentRequest) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{62}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{66}
 }
 
 func (x *ReadDocumentContentRequest) GetId() string {
@@ -5531,7 +5819,7 @@ type ReadDocumentContentResponse struct {
 
 func (x *ReadDocumentContentResponse) Reset() {
 	*x = ReadDocumentContentResponse{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[63]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[67]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5543,7 +5831,7 @@ func (x *ReadDocumentContentResponse) String() string {
 func (*ReadDocumentContentResponse) ProtoMessage() {}
 
 func (x *ReadDocumentContentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[63]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[67]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5556,7 +5844,7 @@ func (x *ReadDocumentContentResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReadDocumentContentResponse.ProtoReflect.Descriptor instead.
 func (*ReadDocumentContentResponse) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{63}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{67}
 }
 
 func (x *ReadDocumentContentResponse) GetContent() string {
@@ -5575,7 +5863,7 @@ type SelectLocalFileRequest struct {
 
 func (x *SelectLocalFileRequest) Reset() {
 	*x = SelectLocalFileRequest{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[64]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[68]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5587,7 +5875,7 @@ func (x *SelectLocalFileRequest) String() string {
 func (*SelectLocalFileRequest) ProtoMessage() {}
 
 func (x *SelectLocalFileRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[64]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[68]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5600,7 +5888,7 @@ func (x *SelectLocalFileRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SelectLocalFileRequest.ProtoReflect.Descriptor instead.
 func (*SelectLocalFileRequest) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{64}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{68}
 }
 
 // SelectLocalFileResponse は選択されたサーバー上の絶対パスを返す。
@@ -5616,7 +5904,7 @@ type SelectLocalFileResponse struct {
 
 func (x *SelectLocalFileResponse) Reset() {
 	*x = SelectLocalFileResponse{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[65]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[69]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5628,7 +5916,7 @@ func (x *SelectLocalFileResponse) String() string {
 func (*SelectLocalFileResponse) ProtoMessage() {}
 
 func (x *SelectLocalFileResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[65]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[69]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5641,7 +5929,7 @@ func (x *SelectLocalFileResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SelectLocalFileResponse.ProtoReflect.Descriptor instead.
 func (*SelectLocalFileResponse) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{65}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{69}
 }
 
 func (x *SelectLocalFileResponse) GetPath() string {
@@ -5677,7 +5965,7 @@ type GitHubHost struct {
 
 func (x *GitHubHost) Reset() {
 	*x = GitHubHost{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[66]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[70]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5689,7 +5977,7 @@ func (x *GitHubHost) String() string {
 func (*GitHubHost) ProtoMessage() {}
 
 func (x *GitHubHost) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[66]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[70]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5702,7 +5990,7 @@ func (x *GitHubHost) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GitHubHost.ProtoReflect.Descriptor instead.
 func (*GitHubHost) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{66}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{70}
 }
 
 func (x *GitHubHost) GetHost() string {
@@ -5768,7 +6056,7 @@ type GitHubAuthMethod struct {
 
 func (x *GitHubAuthMethod) Reset() {
 	*x = GitHubAuthMethod{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[67]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[71]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5780,7 +6068,7 @@ func (x *GitHubAuthMethod) String() string {
 func (*GitHubAuthMethod) ProtoMessage() {}
 
 func (x *GitHubAuthMethod) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[67]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[71]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5793,7 +6081,7 @@ func (x *GitHubAuthMethod) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GitHubAuthMethod.ProtoReflect.Descriptor instead.
 func (*GitHubAuthMethod) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{67}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{71}
 }
 
 func (x *GitHubAuthMethod) GetId() string {
@@ -5889,7 +6177,7 @@ type GitHubConfig struct {
 
 func (x *GitHubConfig) Reset() {
 	*x = GitHubConfig{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[68]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[72]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5901,7 +6189,7 @@ func (x *GitHubConfig) String() string {
 func (*GitHubConfig) ProtoMessage() {}
 
 func (x *GitHubConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[68]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[72]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5914,7 +6202,7 @@ func (x *GitHubConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GitHubConfig.ProtoReflect.Descriptor instead.
 func (*GitHubConfig) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{68}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{72}
 }
 
 func (x *GitHubConfig) GetVersion() int32 {
@@ -5996,7 +6284,7 @@ type GetConfigRequest struct {
 
 func (x *GetConfigRequest) Reset() {
 	*x = GetConfigRequest{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[69]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[73]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6008,7 +6296,7 @@ func (x *GetConfigRequest) String() string {
 func (*GetConfigRequest) ProtoMessage() {}
 
 func (x *GetConfigRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[69]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[73]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6021,7 +6309,7 @@ func (x *GetConfigRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetConfigRequest.ProtoReflect.Descriptor instead.
 func (*GetConfigRequest) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{69}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{73}
 }
 
 // GetConfigResponse は公開の GitHub 設定を返す。
@@ -6035,7 +6323,7 @@ type GetConfigResponse struct {
 
 func (x *GetConfigResponse) Reset() {
 	*x = GetConfigResponse{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[70]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[74]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6047,7 +6335,7 @@ func (x *GetConfigResponse) String() string {
 func (*GetConfigResponse) ProtoMessage() {}
 
 func (x *GetConfigResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[70]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[74]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6060,7 +6348,7 @@ func (x *GetConfigResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetConfigResponse.ProtoReflect.Descriptor instead.
 func (*GetConfigResponse) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{70}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{74}
 }
 
 func (x *GetConfigResponse) GetConfig() *GitHubConfig {
@@ -6079,7 +6367,7 @@ type GetTaskLabelConfigRequest struct {
 
 func (x *GetTaskLabelConfigRequest) Reset() {
 	*x = GetTaskLabelConfigRequest{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[71]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[75]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6091,7 +6379,7 @@ func (x *GetTaskLabelConfigRequest) String() string {
 func (*GetTaskLabelConfigRequest) ProtoMessage() {}
 
 func (x *GetTaskLabelConfigRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[71]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[75]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6104,7 +6392,7 @@ func (x *GetTaskLabelConfigRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetTaskLabelConfigRequest.ProtoReflect.Descriptor instead.
 func (*GetTaskLabelConfigRequest) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{71}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{75}
 }
 
 // TaskLabelConfig は global 上書き、組み込み表示、検証規則をまとめる。
@@ -6124,7 +6412,7 @@ type TaskLabelConfig struct {
 
 func (x *TaskLabelConfig) Reset() {
 	*x = TaskLabelConfig{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[72]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[76]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6136,7 +6424,7 @@ func (x *TaskLabelConfig) String() string {
 func (*TaskLabelConfig) ProtoMessage() {}
 
 func (x *TaskLabelConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[72]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[76]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6149,7 +6437,7 @@ func (x *TaskLabelConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TaskLabelConfig.ProtoReflect.Descriptor instead.
 func (*TaskLabelConfig) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{72}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{76}
 }
 
 func (x *TaskLabelConfig) GetOverrides() *TaskLabelOverrides {
@@ -6191,7 +6479,7 @@ type GetTaskLabelConfigResponse struct {
 
 func (x *GetTaskLabelConfigResponse) Reset() {
 	*x = GetTaskLabelConfigResponse{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[73]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[77]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6203,7 +6491,7 @@ func (x *GetTaskLabelConfigResponse) String() string {
 func (*GetTaskLabelConfigResponse) ProtoMessage() {}
 
 func (x *GetTaskLabelConfigResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[73]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[77]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6216,7 +6504,7 @@ func (x *GetTaskLabelConfigResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetTaskLabelConfigResponse.ProtoReflect.Descriptor instead.
 func (*GetTaskLabelConfigResponse) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{73}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{77}
 }
 
 func (x *GetTaskLabelConfigResponse) GetConfig() *TaskLabelConfig {
@@ -6237,7 +6525,7 @@ type UpdateTaskLabelConfigRequest struct {
 
 func (x *UpdateTaskLabelConfigRequest) Reset() {
 	*x = UpdateTaskLabelConfigRequest{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[74]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[78]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6249,7 +6537,7 @@ func (x *UpdateTaskLabelConfigRequest) String() string {
 func (*UpdateTaskLabelConfigRequest) ProtoMessage() {}
 
 func (x *UpdateTaskLabelConfigRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[74]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[78]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6262,7 +6550,7 @@ func (x *UpdateTaskLabelConfigRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateTaskLabelConfigRequest.ProtoReflect.Descriptor instead.
 func (*UpdateTaskLabelConfigRequest) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{74}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{78}
 }
 
 func (x *UpdateTaskLabelConfigRequest) GetOverrides() *TaskLabelOverridesUpdate {
@@ -6283,7 +6571,7 @@ type UpdateTaskLabelConfigResponse struct {
 
 func (x *UpdateTaskLabelConfigResponse) Reset() {
 	*x = UpdateTaskLabelConfigResponse{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[75]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[79]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6295,7 +6583,7 @@ func (x *UpdateTaskLabelConfigResponse) String() string {
 func (*UpdateTaskLabelConfigResponse) ProtoMessage() {}
 
 func (x *UpdateTaskLabelConfigResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[75]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[79]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6308,7 +6596,7 @@ func (x *UpdateTaskLabelConfigResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateTaskLabelConfigResponse.ProtoReflect.Descriptor instead.
 func (*UpdateTaskLabelConfigResponse) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{75}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{79}
 }
 
 func (x *UpdateTaskLabelConfigResponse) GetConfig() *TaskLabelConfig {
@@ -6329,7 +6617,7 @@ type UpdateGitHubSyncConfigRequest struct {
 
 func (x *UpdateGitHubSyncConfigRequest) Reset() {
 	*x = UpdateGitHubSyncConfigRequest{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[76]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[80]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6341,7 +6629,7 @@ func (x *UpdateGitHubSyncConfigRequest) String() string {
 func (*UpdateGitHubSyncConfigRequest) ProtoMessage() {}
 
 func (x *UpdateGitHubSyncConfigRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[76]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[80]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6354,7 +6642,7 @@ func (x *UpdateGitHubSyncConfigRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateGitHubSyncConfigRequest.ProtoReflect.Descriptor instead.
 func (*UpdateGitHubSyncConfigRequest) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{76}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{80}
 }
 
 func (x *UpdateGitHubSyncConfigRequest) GetIntervalSeconds() int64 {
@@ -6375,7 +6663,7 @@ type UpdateGitHubSyncConfigResponse struct {
 
 func (x *UpdateGitHubSyncConfigResponse) Reset() {
 	*x = UpdateGitHubSyncConfigResponse{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[77]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[81]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6387,7 +6675,7 @@ func (x *UpdateGitHubSyncConfigResponse) String() string {
 func (*UpdateGitHubSyncConfigResponse) ProtoMessage() {}
 
 func (x *UpdateGitHubSyncConfigResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[77]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[81]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6400,7 +6688,7 @@ func (x *UpdateGitHubSyncConfigResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateGitHubSyncConfigResponse.ProtoReflect.Descriptor instead.
 func (*UpdateGitHubSyncConfigResponse) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{77}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{81}
 }
 
 func (x *UpdateGitHubSyncConfigResponse) GetConfig() *GitHubConfig {
@@ -6421,7 +6709,7 @@ type UpdateLanguageConfigRequest struct {
 
 func (x *UpdateLanguageConfigRequest) Reset() {
 	*x = UpdateLanguageConfigRequest{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[78]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[82]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6433,7 +6721,7 @@ func (x *UpdateLanguageConfigRequest) String() string {
 func (*UpdateLanguageConfigRequest) ProtoMessage() {}
 
 func (x *UpdateLanguageConfigRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[78]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[82]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6446,7 +6734,7 @@ func (x *UpdateLanguageConfigRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateLanguageConfigRequest.ProtoReflect.Descriptor instead.
 func (*UpdateLanguageConfigRequest) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{78}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{82}
 }
 
 func (x *UpdateLanguageConfigRequest) GetLanguage() string {
@@ -6467,7 +6755,7 @@ type UpdateLanguageConfigResponse struct {
 
 func (x *UpdateLanguageConfigResponse) Reset() {
 	*x = UpdateLanguageConfigResponse{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[79]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[83]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6479,7 +6767,7 @@ func (x *UpdateLanguageConfigResponse) String() string {
 func (*UpdateLanguageConfigResponse) ProtoMessage() {}
 
 func (x *UpdateLanguageConfigResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[79]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[83]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6492,7 +6780,7 @@ func (x *UpdateLanguageConfigResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateLanguageConfigResponse.ProtoReflect.Descriptor instead.
 func (*UpdateLanguageConfigResponse) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{79}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{83}
 }
 
 func (x *UpdateLanguageConfigResponse) GetConfig() *GitHubConfig {
@@ -6521,7 +6809,7 @@ type AddGitHubHostRequest struct {
 
 func (x *AddGitHubHostRequest) Reset() {
 	*x = AddGitHubHostRequest{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[80]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[84]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6533,7 +6821,7 @@ func (x *AddGitHubHostRequest) String() string {
 func (*AddGitHubHostRequest) ProtoMessage() {}
 
 func (x *AddGitHubHostRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[80]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[84]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6546,7 +6834,7 @@ func (x *AddGitHubHostRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AddGitHubHostRequest.ProtoReflect.Descriptor instead.
 func (*AddGitHubHostRequest) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{80}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{84}
 }
 
 func (x *AddGitHubHostRequest) GetHost() string {
@@ -6595,7 +6883,7 @@ type AddGitHubHostResponse struct {
 
 func (x *AddGitHubHostResponse) Reset() {
 	*x = AddGitHubHostResponse{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[81]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[85]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6607,7 +6895,7 @@ func (x *AddGitHubHostResponse) String() string {
 func (*AddGitHubHostResponse) ProtoMessage() {}
 
 func (x *AddGitHubHostResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[81]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[85]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6620,7 +6908,7 @@ func (x *AddGitHubHostResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AddGitHubHostResponse.ProtoReflect.Descriptor instead.
 func (*AddGitHubHostResponse) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{81}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{85}
 }
 
 func (x *AddGitHubHostResponse) GetHost() *GitHubHost {
@@ -6651,7 +6939,7 @@ type UpdateGitHubHostRequest struct {
 
 func (x *UpdateGitHubHostRequest) Reset() {
 	*x = UpdateGitHubHostRequest{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[82]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[86]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6663,7 +6951,7 @@ func (x *UpdateGitHubHostRequest) String() string {
 func (*UpdateGitHubHostRequest) ProtoMessage() {}
 
 func (x *UpdateGitHubHostRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[82]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[86]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6676,7 +6964,7 @@ func (x *UpdateGitHubHostRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateGitHubHostRequest.ProtoReflect.Descriptor instead.
 func (*UpdateGitHubHostRequest) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{82}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{86}
 }
 
 func (x *UpdateGitHubHostRequest) GetHost() string {
@@ -6732,7 +7020,7 @@ type UpdateGitHubHostResponse struct {
 
 func (x *UpdateGitHubHostResponse) Reset() {
 	*x = UpdateGitHubHostResponse{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[83]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[87]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6744,7 +7032,7 @@ func (x *UpdateGitHubHostResponse) String() string {
 func (*UpdateGitHubHostResponse) ProtoMessage() {}
 
 func (x *UpdateGitHubHostResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[83]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[87]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6757,7 +7045,7 @@ func (x *UpdateGitHubHostResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateGitHubHostResponse.ProtoReflect.Descriptor instead.
 func (*UpdateGitHubHostResponse) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{83}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{87}
 }
 
 func (x *UpdateGitHubHostResponse) GetHost() *GitHubHost {
@@ -6778,7 +7066,7 @@ type DeleteGitHubHostRequest struct {
 
 func (x *DeleteGitHubHostRequest) Reset() {
 	*x = DeleteGitHubHostRequest{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[84]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[88]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6790,7 +7078,7 @@ func (x *DeleteGitHubHostRequest) String() string {
 func (*DeleteGitHubHostRequest) ProtoMessage() {}
 
 func (x *DeleteGitHubHostRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[84]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[88]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6803,7 +7091,7 @@ func (x *DeleteGitHubHostRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteGitHubHostRequest.ProtoReflect.Descriptor instead.
 func (*DeleteGitHubHostRequest) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{84}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{88}
 }
 
 func (x *DeleteGitHubHostRequest) GetHost() string {
@@ -6822,7 +7110,7 @@ type DeleteGitHubHostResponse struct {
 
 func (x *DeleteGitHubHostResponse) Reset() {
 	*x = DeleteGitHubHostResponse{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[85]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[89]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6834,7 +7122,7 @@ func (x *DeleteGitHubHostResponse) String() string {
 func (*DeleteGitHubHostResponse) ProtoMessage() {}
 
 func (x *DeleteGitHubHostResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[85]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[89]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6847,7 +7135,7 @@ func (x *DeleteGitHubHostResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteGitHubHostResponse.ProtoReflect.Descriptor instead.
 func (*DeleteGitHubHostResponse) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{85}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{89}
 }
 
 // AddGitHubAuthMethodRequest は host 単位の認証方法を 1 つ追加する。
@@ -6875,7 +7163,7 @@ type AddGitHubAuthMethodRequest struct {
 
 func (x *AddGitHubAuthMethodRequest) Reset() {
 	*x = AddGitHubAuthMethodRequest{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[86]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[90]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6887,7 +7175,7 @@ func (x *AddGitHubAuthMethodRequest) String() string {
 func (*AddGitHubAuthMethodRequest) ProtoMessage() {}
 
 func (x *AddGitHubAuthMethodRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[86]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[90]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6900,7 +7188,7 @@ func (x *AddGitHubAuthMethodRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AddGitHubAuthMethodRequest.ProtoReflect.Descriptor instead.
 func (*AddGitHubAuthMethodRequest) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{86}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{90}
 }
 
 func (x *AddGitHubAuthMethodRequest) GetId() string {
@@ -6970,7 +7258,7 @@ type AddGitHubAuthMethodResponse struct {
 
 func (x *AddGitHubAuthMethodResponse) Reset() {
 	*x = AddGitHubAuthMethodResponse{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[87]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[91]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6982,7 +7270,7 @@ func (x *AddGitHubAuthMethodResponse) String() string {
 func (*AddGitHubAuthMethodResponse) ProtoMessage() {}
 
 func (x *AddGitHubAuthMethodResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[87]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[91]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6995,7 +7283,7 @@ func (x *AddGitHubAuthMethodResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AddGitHubAuthMethodResponse.ProtoReflect.Descriptor instead.
 func (*AddGitHubAuthMethodResponse) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{87}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{91}
 }
 
 func (x *AddGitHubAuthMethodResponse) GetAuthMethod() *GitHubAuthMethod {
@@ -7032,7 +7320,7 @@ type UpdateGitHubAuthMethodRequest struct {
 
 func (x *UpdateGitHubAuthMethodRequest) Reset() {
 	*x = UpdateGitHubAuthMethodRequest{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[88]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[92]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7044,7 +7332,7 @@ func (x *UpdateGitHubAuthMethodRequest) String() string {
 func (*UpdateGitHubAuthMethodRequest) ProtoMessage() {}
 
 func (x *UpdateGitHubAuthMethodRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[88]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[92]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7057,7 +7345,7 @@ func (x *UpdateGitHubAuthMethodRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateGitHubAuthMethodRequest.ProtoReflect.Descriptor instead.
 func (*UpdateGitHubAuthMethodRequest) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{88}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{92}
 }
 
 func (x *UpdateGitHubAuthMethodRequest) GetId() string {
@@ -7134,7 +7422,7 @@ type UpdateGitHubAuthMethodResponse struct {
 
 func (x *UpdateGitHubAuthMethodResponse) Reset() {
 	*x = UpdateGitHubAuthMethodResponse{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[89]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[93]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7146,7 +7434,7 @@ func (x *UpdateGitHubAuthMethodResponse) String() string {
 func (*UpdateGitHubAuthMethodResponse) ProtoMessage() {}
 
 func (x *UpdateGitHubAuthMethodResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[89]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[93]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7159,7 +7447,7 @@ func (x *UpdateGitHubAuthMethodResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateGitHubAuthMethodResponse.ProtoReflect.Descriptor instead.
 func (*UpdateGitHubAuthMethodResponse) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{89}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{93}
 }
 
 func (x *UpdateGitHubAuthMethodResponse) GetAuthMethod() *GitHubAuthMethod {
@@ -7180,7 +7468,7 @@ type DeleteGitHubAuthMethodRequest struct {
 
 func (x *DeleteGitHubAuthMethodRequest) Reset() {
 	*x = DeleteGitHubAuthMethodRequest{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[90]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[94]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7192,7 +7480,7 @@ func (x *DeleteGitHubAuthMethodRequest) String() string {
 func (*DeleteGitHubAuthMethodRequest) ProtoMessage() {}
 
 func (x *DeleteGitHubAuthMethodRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[90]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[94]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7205,7 +7493,7 @@ func (x *DeleteGitHubAuthMethodRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteGitHubAuthMethodRequest.ProtoReflect.Descriptor instead.
 func (*DeleteGitHubAuthMethodRequest) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{90}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{94}
 }
 
 func (x *DeleteGitHubAuthMethodRequest) GetId() string {
@@ -7224,7 +7512,7 @@ type DeleteGitHubAuthMethodResponse struct {
 
 func (x *DeleteGitHubAuthMethodResponse) Reset() {
 	*x = DeleteGitHubAuthMethodResponse{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[91]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[95]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7236,7 +7524,7 @@ func (x *DeleteGitHubAuthMethodResponse) String() string {
 func (*DeleteGitHubAuthMethodResponse) ProtoMessage() {}
 
 func (x *DeleteGitHubAuthMethodResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[91]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[95]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7249,7 +7537,7 @@ func (x *DeleteGitHubAuthMethodResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteGitHubAuthMethodResponse.ProtoReflect.Descriptor instead.
 func (*DeleteGitHubAuthMethodResponse) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{91}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{95}
 }
 
 // ReorderGitHubAuthMethodsRequest は認証の優先順位をすべて設定する。
@@ -7263,7 +7551,7 @@ type ReorderGitHubAuthMethodsRequest struct {
 
 func (x *ReorderGitHubAuthMethodsRequest) Reset() {
 	*x = ReorderGitHubAuthMethodsRequest{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[92]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[96]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7275,7 +7563,7 @@ func (x *ReorderGitHubAuthMethodsRequest) String() string {
 func (*ReorderGitHubAuthMethodsRequest) ProtoMessage() {}
 
 func (x *ReorderGitHubAuthMethodsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[92]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[96]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7288,7 +7576,7 @@ func (x *ReorderGitHubAuthMethodsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReorderGitHubAuthMethodsRequest.ProtoReflect.Descriptor instead.
 func (*ReorderGitHubAuthMethodsRequest) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{92}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{96}
 }
 
 func (x *ReorderGitHubAuthMethodsRequest) GetIds() []string {
@@ -7309,7 +7597,7 @@ type ReorderGitHubAuthMethodsResponse struct {
 
 func (x *ReorderGitHubAuthMethodsResponse) Reset() {
 	*x = ReorderGitHubAuthMethodsResponse{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[93]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[97]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7321,7 +7609,7 @@ func (x *ReorderGitHubAuthMethodsResponse) String() string {
 func (*ReorderGitHubAuthMethodsResponse) ProtoMessage() {}
 
 func (x *ReorderGitHubAuthMethodsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[93]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[97]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7334,7 +7622,7 @@ func (x *ReorderGitHubAuthMethodsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReorderGitHubAuthMethodsResponse.ProtoReflect.Descriptor instead.
 func (*ReorderGitHubAuthMethodsResponse) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{93}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{97}
 }
 
 func (x *ReorderGitHubAuthMethodsResponse) GetAuthMethods() []*GitHubAuthMethod {
@@ -7353,7 +7641,7 @@ type ValidateConfigRequest struct {
 
 func (x *ValidateConfigRequest) Reset() {
 	*x = ValidateConfigRequest{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[94]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[98]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7365,7 +7653,7 @@ func (x *ValidateConfigRequest) String() string {
 func (*ValidateConfigRequest) ProtoMessage() {}
 
 func (x *ValidateConfigRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[94]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[98]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7378,7 +7666,7 @@ func (x *ValidateConfigRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ValidateConfigRequest.ProtoReflect.Descriptor instead.
 func (*ValidateConfigRequest) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{94}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{98}
 }
 
 // ValidateConfigResponse は設定の検証に成功したかを報告する。
@@ -7397,7 +7685,7 @@ type ValidateConfigResponse struct {
 
 func (x *ValidateConfigResponse) Reset() {
 	*x = ValidateConfigResponse{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[95]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[99]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7409,7 +7697,7 @@ func (x *ValidateConfigResponse) String() string {
 func (*ValidateConfigResponse) ProtoMessage() {}
 
 func (x *ValidateConfigResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[95]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[99]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7422,7 +7710,7 @@ func (x *ValidateConfigResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ValidateConfigResponse.ProtoReflect.Descriptor instead.
 func (*ValidateConfigResponse) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{95}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{99}
 }
 
 func (x *ValidateConfigResponse) GetValid() bool {
@@ -7465,7 +7753,7 @@ type PromptTemplates struct {
 
 func (x *PromptTemplates) Reset() {
 	*x = PromptTemplates{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[96]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[100]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7477,7 +7765,7 @@ func (x *PromptTemplates) String() string {
 func (*PromptTemplates) ProtoMessage() {}
 
 func (x *PromptTemplates) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[96]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[100]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7490,7 +7778,7 @@ func (x *PromptTemplates) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PromptTemplates.ProtoReflect.Descriptor instead.
 func (*PromptTemplates) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{96}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{100}
 }
 
 func (x *PromptTemplates) GetDesign() string {
@@ -7530,7 +7818,7 @@ type GetPromptTemplatesRequest struct {
 
 func (x *GetPromptTemplatesRequest) Reset() {
 	*x = GetPromptTemplatesRequest{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[97]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[101]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7542,7 +7830,7 @@ func (x *GetPromptTemplatesRequest) String() string {
 func (*GetPromptTemplatesRequest) ProtoMessage() {}
 
 func (x *GetPromptTemplatesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[97]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[101]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7555,7 +7843,7 @@ func (x *GetPromptTemplatesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetPromptTemplatesRequest.ProtoReflect.Descriptor instead.
 func (*GetPromptTemplatesRequest) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{97}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{101}
 }
 
 // GetPromptTemplatesResponse は保存されたエージェント用テンプレートを返す。
@@ -7585,7 +7873,7 @@ type GetPromptTemplatesResponse struct {
 
 func (x *GetPromptTemplatesResponse) Reset() {
 	*x = GetPromptTemplatesResponse{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[98]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[102]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7597,7 +7885,7 @@ func (x *GetPromptTemplatesResponse) String() string {
 func (*GetPromptTemplatesResponse) ProtoMessage() {}
 
 func (x *GetPromptTemplatesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[98]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[102]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7610,7 +7898,7 @@ func (x *GetPromptTemplatesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetPromptTemplatesResponse.ProtoReflect.Descriptor instead.
 func (*GetPromptTemplatesResponse) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{98}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{102}
 }
 
 func (x *GetPromptTemplatesResponse) GetTemplates() *PromptTemplates {
@@ -7675,7 +7963,7 @@ type UpdatePromptTemplatesRequest struct {
 
 func (x *UpdatePromptTemplatesRequest) Reset() {
 	*x = UpdatePromptTemplatesRequest{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[99]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[103]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7687,7 +7975,7 @@ func (x *UpdatePromptTemplatesRequest) String() string {
 func (*UpdatePromptTemplatesRequest) ProtoMessage() {}
 
 func (x *UpdatePromptTemplatesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[99]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[103]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7700,7 +7988,7 @@ func (x *UpdatePromptTemplatesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdatePromptTemplatesRequest.ProtoReflect.Descriptor instead.
 func (*UpdatePromptTemplatesRequest) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{99}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{103}
 }
 
 func (x *UpdatePromptTemplatesRequest) GetDesign() string {
@@ -7742,7 +8030,7 @@ type UpdatePromptTemplatesResponse struct {
 
 func (x *UpdatePromptTemplatesResponse) Reset() {
 	*x = UpdatePromptTemplatesResponse{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[100]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[104]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7754,7 +8042,7 @@ func (x *UpdatePromptTemplatesResponse) String() string {
 func (*UpdatePromptTemplatesResponse) ProtoMessage() {}
 
 func (x *UpdatePromptTemplatesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[100]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[104]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7767,7 +8055,7 @@ func (x *UpdatePromptTemplatesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdatePromptTemplatesResponse.ProtoReflect.Descriptor instead.
 func (*UpdatePromptTemplatesResponse) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{100}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{104}
 }
 
 func (x *UpdatePromptTemplatesResponse) GetTemplates() *PromptTemplates {
@@ -7790,7 +8078,7 @@ type GetTaskPromptRequest struct {
 
 func (x *GetTaskPromptRequest) Reset() {
 	*x = GetTaskPromptRequest{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[101]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[105]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7802,7 +8090,7 @@ func (x *GetTaskPromptRequest) String() string {
 func (*GetTaskPromptRequest) ProtoMessage() {}
 
 func (x *GetTaskPromptRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[101]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[105]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7815,7 +8103,7 @@ func (x *GetTaskPromptRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetTaskPromptRequest.ProtoReflect.Descriptor instead.
 func (*GetTaskPromptRequest) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{101}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{105}
 }
 
 func (x *GetTaskPromptRequest) GetTaskId() string {
@@ -7847,7 +8135,7 @@ type GetTaskPromptResponse struct {
 
 func (x *GetTaskPromptResponse) Reset() {
 	*x = GetTaskPromptResponse{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[102]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[106]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7859,7 +8147,7 @@ func (x *GetTaskPromptResponse) String() string {
 func (*GetTaskPromptResponse) ProtoMessage() {}
 
 func (x *GetTaskPromptResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[102]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[106]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7872,7 +8160,7 @@ func (x *GetTaskPromptResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetTaskPromptResponse.ProtoReflect.Descriptor instead.
 func (*GetTaskPromptResponse) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{102}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{106}
 }
 
 func (x *GetTaskPromptResponse) GetTaskId() string {
@@ -7912,7 +8200,7 @@ type GetBatchPromptRequest struct {
 
 func (x *GetBatchPromptRequest) Reset() {
 	*x = GetBatchPromptRequest{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[103]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[107]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7924,7 +8212,7 @@ func (x *GetBatchPromptRequest) String() string {
 func (*GetBatchPromptRequest) ProtoMessage() {}
 
 func (x *GetBatchPromptRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[103]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[107]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7937,7 +8225,7 @@ func (x *GetBatchPromptRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetBatchPromptRequest.ProtoReflect.Descriptor instead.
 func (*GetBatchPromptRequest) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{103}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{107}
 }
 
 func (x *GetBatchPromptRequest) GetFeatureId() string {
@@ -7978,7 +8266,7 @@ type GetBatchPromptResponse struct {
 
 func (x *GetBatchPromptResponse) Reset() {
 	*x = GetBatchPromptResponse{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[104]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[108]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7990,7 +8278,7 @@ func (x *GetBatchPromptResponse) String() string {
 func (*GetBatchPromptResponse) ProtoMessage() {}
 
 func (x *GetBatchPromptResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[104]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[108]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8003,7 +8291,7 @@ func (x *GetBatchPromptResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetBatchPromptResponse.ProtoReflect.Descriptor instead.
 func (*GetBatchPromptResponse) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{104}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{108}
 }
 
 func (x *GetBatchPromptResponse) GetFeatureId() string {
@@ -8048,7 +8336,7 @@ type SyncRequest struct {
 
 func (x *SyncRequest) Reset() {
 	*x = SyncRequest{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[105]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[109]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8060,7 +8348,7 @@ func (x *SyncRequest) String() string {
 func (*SyncRequest) ProtoMessage() {}
 
 func (x *SyncRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[105]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[109]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8073,7 +8361,7 @@ func (x *SyncRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SyncRequest.ProtoReflect.Descriptor instead.
 func (*SyncRequest) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{105}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{109}
 }
 
 func (x *SyncRequest) GetFeatureId() string {
@@ -8104,7 +8392,7 @@ type SyncResponse struct {
 
 func (x *SyncResponse) Reset() {
 	*x = SyncResponse{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[106]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[110]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8116,7 +8404,7 @@ func (x *SyncResponse) String() string {
 func (*SyncResponse) ProtoMessage() {}
 
 func (x *SyncResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[106]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[110]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8129,7 +8417,7 @@ func (x *SyncResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SyncResponse.ProtoReflect.Descriptor instead.
 func (*SyncResponse) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{106}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{110}
 }
 
 func (x *SyncResponse) GetSucceeded() int32 {
@@ -8168,7 +8456,7 @@ type GitHubSyncStatus struct {
 
 func (x *GitHubSyncStatus) Reset() {
 	*x = GitHubSyncStatus{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[107]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[111]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8180,7 +8468,7 @@ func (x *GitHubSyncStatus) String() string {
 func (*GitHubSyncStatus) ProtoMessage() {}
 
 func (x *GitHubSyncStatus) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[107]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[111]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8193,7 +8481,7 @@ func (x *GitHubSyncStatus) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GitHubSyncStatus.ProtoReflect.Descriptor instead.
 func (*GitHubSyncStatus) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{107}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{111}
 }
 
 func (x *GitHubSyncStatus) GetIntervalSeconds() int64 {
@@ -8247,7 +8535,7 @@ type GetGitHubSyncStatusRequest struct {
 
 func (x *GetGitHubSyncStatusRequest) Reset() {
 	*x = GetGitHubSyncStatusRequest{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[108]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[112]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8259,7 +8547,7 @@ func (x *GetGitHubSyncStatusRequest) String() string {
 func (*GetGitHubSyncStatusRequest) ProtoMessage() {}
 
 func (x *GetGitHubSyncStatusRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[108]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[112]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8272,7 +8560,7 @@ func (x *GetGitHubSyncStatusRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGitHubSyncStatusRequest.ProtoReflect.Descriptor instead.
 func (*GetGitHubSyncStatusRequest) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{108}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{112}
 }
 
 // GetGitHubSyncStatusResponse は保存された同期状況を返す。
@@ -8286,7 +8574,7 @@ type GetGitHubSyncStatusResponse struct {
 
 func (x *GetGitHubSyncStatusResponse) Reset() {
 	*x = GetGitHubSyncStatusResponse{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[109]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[113]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8298,7 +8586,7 @@ func (x *GetGitHubSyncStatusResponse) String() string {
 func (*GetGitHubSyncStatusResponse) ProtoMessage() {}
 
 func (x *GetGitHubSyncStatusResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[109]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[113]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8311,7 +8599,7 @@ func (x *GetGitHubSyncStatusResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGitHubSyncStatusResponse.ProtoReflect.Descriptor instead.
 func (*GetGitHubSyncStatusResponse) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{109}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{113}
 }
 
 func (x *GetGitHubSyncStatusResponse) GetStatus() *GitHubSyncStatus {
@@ -8330,7 +8618,7 @@ type SyncGitHubIfDueRequest struct {
 
 func (x *SyncGitHubIfDueRequest) Reset() {
 	*x = SyncGitHubIfDueRequest{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[110]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[114]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8342,7 +8630,7 @@ func (x *SyncGitHubIfDueRequest) String() string {
 func (*SyncGitHubIfDueRequest) ProtoMessage() {}
 
 func (x *SyncGitHubIfDueRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[110]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[114]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8355,7 +8643,7 @@ func (x *SyncGitHubIfDueRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SyncGitHubIfDueRequest.ProtoReflect.Descriptor instead.
 func (*SyncGitHubIfDueRequest) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{110}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{114}
 }
 
 // SyncGitHubIfDueResponse は呼び出し側が実行を確保したかと、その結果の状況を報告する。
@@ -8371,7 +8659,7 @@ type SyncGitHubIfDueResponse struct {
 
 func (x *SyncGitHubIfDueResponse) Reset() {
 	*x = SyncGitHubIfDueResponse{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[111]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[115]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8383,7 +8671,7 @@ func (x *SyncGitHubIfDueResponse) String() string {
 func (*SyncGitHubIfDueResponse) ProtoMessage() {}
 
 func (x *SyncGitHubIfDueResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[111]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[115]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8396,7 +8684,7 @@ func (x *SyncGitHubIfDueResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SyncGitHubIfDueResponse.ProtoReflect.Descriptor instead.
 func (*SyncGitHubIfDueResponse) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{111}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{115}
 }
 
 func (x *SyncGitHubIfDueResponse) GetRan() bool {
@@ -8430,7 +8718,7 @@ type UpdateRelease struct {
 
 func (x *UpdateRelease) Reset() {
 	*x = UpdateRelease{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[112]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[116]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8442,7 +8730,7 @@ func (x *UpdateRelease) String() string {
 func (*UpdateRelease) ProtoMessage() {}
 
 func (x *UpdateRelease) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[112]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[116]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8455,7 +8743,7 @@ func (x *UpdateRelease) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateRelease.ProtoReflect.Descriptor instead.
 func (*UpdateRelease) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{112}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{116}
 }
 
 func (x *UpdateRelease) GetVersion() string {
@@ -8515,7 +8803,7 @@ type UpdateStatus struct {
 
 func (x *UpdateStatus) Reset() {
 	*x = UpdateStatus{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[113]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[117]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8527,7 +8815,7 @@ func (x *UpdateStatus) String() string {
 func (*UpdateStatus) ProtoMessage() {}
 
 func (x *UpdateStatus) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[113]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[117]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8540,7 +8828,7 @@ func (x *UpdateStatus) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateStatus.ProtoReflect.Descriptor instead.
 func (*UpdateStatus) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{113}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{117}
 }
 
 func (x *UpdateStatus) GetEnabled() bool {
@@ -8622,7 +8910,7 @@ type GetUpdateStatusRequest struct {
 
 func (x *GetUpdateStatusRequest) Reset() {
 	*x = GetUpdateStatusRequest{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[114]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[118]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8634,7 +8922,7 @@ func (x *GetUpdateStatusRequest) String() string {
 func (*GetUpdateStatusRequest) ProtoMessage() {}
 
 func (x *GetUpdateStatusRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[114]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[118]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8647,7 +8935,7 @@ func (x *GetUpdateStatusRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUpdateStatusRequest.ProtoReflect.Descriptor instead.
 func (*GetUpdateStatusRequest) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{114}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{118}
 }
 
 // GetUpdateStatusResponse は更新の状況を返す。
@@ -8661,7 +8949,7 @@ type GetUpdateStatusResponse struct {
 
 func (x *GetUpdateStatusResponse) Reset() {
 	*x = GetUpdateStatusResponse{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[115]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[119]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8673,7 +8961,7 @@ func (x *GetUpdateStatusResponse) String() string {
 func (*GetUpdateStatusResponse) ProtoMessage() {}
 
 func (x *GetUpdateStatusResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[115]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[119]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8686,7 +8974,7 @@ func (x *GetUpdateStatusResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUpdateStatusResponse.ProtoReflect.Descriptor instead.
 func (*GetUpdateStatusResponse) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{115}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{119}
 }
 
 func (x *GetUpdateStatusResponse) GetStatus() *UpdateStatus {
@@ -8707,7 +8995,7 @@ type SkipUpdateVersionRequest struct {
 
 func (x *SkipUpdateVersionRequest) Reset() {
 	*x = SkipUpdateVersionRequest{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[116]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[120]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8719,7 +9007,7 @@ func (x *SkipUpdateVersionRequest) String() string {
 func (*SkipUpdateVersionRequest) ProtoMessage() {}
 
 func (x *SkipUpdateVersionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[116]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[120]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8732,7 +9020,7 @@ func (x *SkipUpdateVersionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SkipUpdateVersionRequest.ProtoReflect.Descriptor instead.
 func (*SkipUpdateVersionRequest) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{116}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{120}
 }
 
 func (x *SkipUpdateVersionRequest) GetVersion() string {
@@ -8753,7 +9041,7 @@ type SkipUpdateVersionResponse struct {
 
 func (x *SkipUpdateVersionResponse) Reset() {
 	*x = SkipUpdateVersionResponse{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[117]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[121]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8765,7 +9053,7 @@ func (x *SkipUpdateVersionResponse) String() string {
 func (*SkipUpdateVersionResponse) ProtoMessage() {}
 
 func (x *SkipUpdateVersionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[117]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[121]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8778,7 +9066,7 @@ func (x *SkipUpdateVersionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SkipUpdateVersionResponse.ProtoReflect.Descriptor instead.
 func (*SkipUpdateVersionResponse) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{117}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{121}
 }
 
 func (x *SkipUpdateVersionResponse) GetStatus() *UpdateStatus {
@@ -8799,7 +9087,7 @@ type ApplyUpdateRequest struct {
 
 func (x *ApplyUpdateRequest) Reset() {
 	*x = ApplyUpdateRequest{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[118]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[122]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8811,7 +9099,7 @@ func (x *ApplyUpdateRequest) String() string {
 func (*ApplyUpdateRequest) ProtoMessage() {}
 
 func (x *ApplyUpdateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[118]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[122]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8824,7 +9112,7 @@ func (x *ApplyUpdateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ApplyUpdateRequest.ProtoReflect.Descriptor instead.
 func (*ApplyUpdateRequest) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{118}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{122}
 }
 
 func (x *ApplyUpdateRequest) GetVersion() string {
@@ -8850,7 +9138,7 @@ type ApplyUpdateResponse struct {
 
 func (x *ApplyUpdateResponse) Reset() {
 	*x = ApplyUpdateResponse{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[119]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[123]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8862,7 +9150,7 @@ func (x *ApplyUpdateResponse) String() string {
 func (*ApplyUpdateResponse) ProtoMessage() {}
 
 func (x *ApplyUpdateResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[119]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[123]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8875,7 +9163,7 @@ func (x *ApplyUpdateResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ApplyUpdateResponse.ProtoReflect.Descriptor instead.
 func (*ApplyUpdateResponse) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{119}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{123}
 }
 
 func (x *ApplyUpdateResponse) GetVersion() string {
@@ -8908,7 +9196,7 @@ type ValidateRequest struct {
 
 func (x *ValidateRequest) Reset() {
 	*x = ValidateRequest{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[120]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[124]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8920,7 +9208,7 @@ func (x *ValidateRequest) String() string {
 func (*ValidateRequest) ProtoMessage() {}
 
 func (x *ValidateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[120]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[124]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8933,7 +9221,7 @@ func (x *ValidateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ValidateRequest.ProtoReflect.Descriptor instead.
 func (*ValidateRequest) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{120}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{124}
 }
 
 // ValidateResponse はデータベースの整合性検査に通ったかを報告する。
@@ -8949,7 +9237,7 @@ type ValidateResponse struct {
 
 func (x *ValidateResponse) Reset() {
 	*x = ValidateResponse{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[121]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[125]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8961,7 +9249,7 @@ func (x *ValidateResponse) String() string {
 func (*ValidateResponse) ProtoMessage() {}
 
 func (x *ValidateResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[121]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[125]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8974,7 +9262,7 @@ func (x *ValidateResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ValidateResponse.ProtoReflect.Descriptor instead.
 func (*ValidateResponse) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{121}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{125}
 }
 
 func (x *ValidateResponse) GetValid() bool {
@@ -9008,7 +9296,7 @@ type DebugProblem struct {
 
 func (x *DebugProblem) Reset() {
 	*x = DebugProblem{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[122]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[126]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9020,7 +9308,7 @@ func (x *DebugProblem) String() string {
 func (*DebugProblem) ProtoMessage() {}
 
 func (x *DebugProblem) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[122]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[126]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9033,7 +9321,7 @@ func (x *DebugProblem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DebugProblem.ProtoReflect.Descriptor instead.
 func (*DebugProblem) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{122}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{126}
 }
 
 func (x *DebugProblem) GetCode() DebugProblemCode {
@@ -9083,7 +9371,7 @@ type DebugBuild struct {
 
 func (x *DebugBuild) Reset() {
 	*x = DebugBuild{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[123]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[127]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9095,7 +9383,7 @@ func (x *DebugBuild) String() string {
 func (*DebugBuild) ProtoMessage() {}
 
 func (x *DebugBuild) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[123]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[127]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9108,7 +9396,7 @@ func (x *DebugBuild) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DebugBuild.ProtoReflect.Descriptor instead.
 func (*DebugBuild) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{123}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{127}
 }
 
 func (x *DebugBuild) GetVersion() string {
@@ -9171,7 +9459,7 @@ type DebugRuntime struct {
 
 func (x *DebugRuntime) Reset() {
 	*x = DebugRuntime{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[124]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[128]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9183,7 +9471,7 @@ func (x *DebugRuntime) String() string {
 func (*DebugRuntime) ProtoMessage() {}
 
 func (x *DebugRuntime) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[124]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[128]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9196,7 +9484,7 @@ func (x *DebugRuntime) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DebugRuntime.ProtoReflect.Descriptor instead.
 func (*DebugRuntime) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{124}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{128}
 }
 
 func (x *DebugRuntime) GetMode() string {
@@ -9287,7 +9575,7 @@ type DebugDaemon struct {
 
 func (x *DebugDaemon) Reset() {
 	*x = DebugDaemon{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[125]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[129]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9299,7 +9587,7 @@ func (x *DebugDaemon) String() string {
 func (*DebugDaemon) ProtoMessage() {}
 
 func (x *DebugDaemon) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[125]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[129]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9312,7 +9600,7 @@ func (x *DebugDaemon) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DebugDaemon.ProtoReflect.Descriptor instead.
 func (*DebugDaemon) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{125}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{129}
 }
 
 func (x *DebugDaemon) GetSupported() bool {
@@ -9405,7 +9693,7 @@ type DebugEnvironmentVariable struct {
 
 func (x *DebugEnvironmentVariable) Reset() {
 	*x = DebugEnvironmentVariable{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[126]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[130]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9417,7 +9705,7 @@ func (x *DebugEnvironmentVariable) String() string {
 func (*DebugEnvironmentVariable) ProtoMessage() {}
 
 func (x *DebugEnvironmentVariable) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[126]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[130]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9430,7 +9718,7 @@ func (x *DebugEnvironmentVariable) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DebugEnvironmentVariable.ProtoReflect.Descriptor instead.
 func (*DebugEnvironmentVariable) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{126}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{130}
 }
 
 func (x *DebugEnvironmentVariable) GetName() string {
@@ -9472,7 +9760,7 @@ type DebugPaths struct {
 
 func (x *DebugPaths) Reset() {
 	*x = DebugPaths{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[127]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[131]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9484,7 +9772,7 @@ func (x *DebugPaths) String() string {
 func (*DebugPaths) ProtoMessage() {}
 
 func (x *DebugPaths) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[127]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[131]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9497,7 +9785,7 @@ func (x *DebugPaths) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DebugPaths.ProtoReflect.Descriptor instead.
 func (*DebugPaths) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{127}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{131}
 }
 
 func (x *DebugPaths) GetDatabasePath() string {
@@ -9571,7 +9859,7 @@ type DebugConfigHost struct {
 
 func (x *DebugConfigHost) Reset() {
 	*x = DebugConfigHost{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[128]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[132]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9583,7 +9871,7 @@ func (x *DebugConfigHost) String() string {
 func (*DebugConfigHost) ProtoMessage() {}
 
 func (x *DebugConfigHost) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[128]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[132]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9596,7 +9884,7 @@ func (x *DebugConfigHost) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DebugConfigHost.ProtoReflect.Descriptor instead.
 func (*DebugConfigHost) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{128}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{132}
 }
 
 func (x *DebugConfigHost) GetHost() string {
@@ -9637,7 +9925,7 @@ type DebugConfigAuthMethod struct {
 
 func (x *DebugConfigAuthMethod) Reset() {
 	*x = DebugConfigAuthMethod{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[129]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[133]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9649,7 +9937,7 @@ func (x *DebugConfigAuthMethod) String() string {
 func (*DebugConfigAuthMethod) ProtoMessage() {}
 
 func (x *DebugConfigAuthMethod) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[129]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[133]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9662,7 +9950,7 @@ func (x *DebugConfigAuthMethod) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DebugConfigAuthMethod.ProtoReflect.Descriptor instead.
 func (*DebugConfigAuthMethod) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{129}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{133}
 }
 
 func (x *DebugConfigAuthMethod) GetId() string {
@@ -9716,7 +10004,7 @@ type DebugConfig struct {
 
 func (x *DebugConfig) Reset() {
 	*x = DebugConfig{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[130]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[134]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9728,7 +10016,7 @@ func (x *DebugConfig) String() string {
 func (*DebugConfig) ProtoMessage() {}
 
 func (x *DebugConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[130]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[134]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9741,7 +10029,7 @@ func (x *DebugConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DebugConfig.ProtoReflect.Descriptor instead.
 func (*DebugConfig) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{130}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{134}
 }
 
 func (x *DebugConfig) GetVersion() int32 {
@@ -9816,7 +10104,7 @@ type DebugDatabaseFile struct {
 
 func (x *DebugDatabaseFile) Reset() {
 	*x = DebugDatabaseFile{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[131]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[135]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9828,7 +10116,7 @@ func (x *DebugDatabaseFile) String() string {
 func (*DebugDatabaseFile) ProtoMessage() {}
 
 func (x *DebugDatabaseFile) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[131]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[135]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9841,7 +10129,7 @@ func (x *DebugDatabaseFile) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DebugDatabaseFile.ProtoReflect.Descriptor instead.
 func (*DebugDatabaseFile) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{131}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{135}
 }
 
 func (x *DebugDatabaseFile) GetApplicable() bool {
@@ -9916,7 +10204,7 @@ type DebugStorage struct {
 
 func (x *DebugStorage) Reset() {
 	*x = DebugStorage{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[132]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[136]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9928,7 +10216,7 @@ func (x *DebugStorage) String() string {
 func (*DebugStorage) ProtoMessage() {}
 
 func (x *DebugStorage) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[132]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[136]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9941,7 +10229,7 @@ func (x *DebugStorage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DebugStorage.ProtoReflect.Descriptor instead.
 func (*DebugStorage) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{132}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{136}
 }
 
 func (x *DebugStorage) GetAppliedSchemaVersion() int32 {
@@ -10006,7 +10294,7 @@ type DebugCount struct {
 
 func (x *DebugCount) Reset() {
 	*x = DebugCount{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[133]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[137]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10018,7 +10306,7 @@ func (x *DebugCount) String() string {
 func (*DebugCount) ProtoMessage() {}
 
 func (x *DebugCount) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[133]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[137]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10031,7 +10319,7 @@ func (x *DebugCount) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DebugCount.ProtoReflect.Descriptor instead.
 func (*DebugCount) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{133}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{137}
 }
 
 func (x *DebugCount) GetName() string {
@@ -10083,7 +10371,7 @@ type DebugData struct {
 
 func (x *DebugData) Reset() {
 	*x = DebugData{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[134]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[138]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10095,7 +10383,7 @@ func (x *DebugData) String() string {
 func (*DebugData) ProtoMessage() {}
 
 func (x *DebugData) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[134]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[138]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10108,7 +10396,7 @@ func (x *DebugData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DebugData.ProtoReflect.Descriptor instead.
 func (*DebugData) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{134}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{138}
 }
 
 func (x *DebugData) GetFeatures() int32 {
@@ -10215,7 +10503,7 @@ type DebugSyncFailure struct {
 
 func (x *DebugSyncFailure) Reset() {
 	*x = DebugSyncFailure{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[135]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[139]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10227,7 +10515,7 @@ func (x *DebugSyncFailure) String() string {
 func (*DebugSyncFailure) ProtoMessage() {}
 
 func (x *DebugSyncFailure) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[135]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[139]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10240,7 +10528,7 @@ func (x *DebugSyncFailure) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DebugSyncFailure.ProtoReflect.Descriptor instead.
 func (*DebugSyncFailure) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{135}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{139}
 }
 
 func (x *DebugSyncFailure) GetScope() string {
@@ -10274,7 +10562,7 @@ type DebugErrorGroup struct {
 
 func (x *DebugErrorGroup) Reset() {
 	*x = DebugErrorGroup{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[136]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[140]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10286,7 +10574,7 @@ func (x *DebugErrorGroup) String() string {
 func (*DebugErrorGroup) ProtoMessage() {}
 
 func (x *DebugErrorGroup) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[136]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[140]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10299,7 +10587,7 @@ func (x *DebugErrorGroup) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DebugErrorGroup.ProtoReflect.Descriptor instead.
 func (*DebugErrorGroup) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{136}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{140}
 }
 
 func (x *DebugErrorGroup) GetMessage() string {
@@ -10349,7 +10637,7 @@ type DebugAuthCacheEntry struct {
 
 func (x *DebugAuthCacheEntry) Reset() {
 	*x = DebugAuthCacheEntry{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[137]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[141]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10361,7 +10649,7 @@ func (x *DebugAuthCacheEntry) String() string {
 func (*DebugAuthCacheEntry) ProtoMessage() {}
 
 func (x *DebugAuthCacheEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[137]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[141]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10374,7 +10662,7 @@ func (x *DebugAuthCacheEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DebugAuthCacheEntry.ProtoReflect.Descriptor instead.
 func (*DebugAuthCacheEntry) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{137}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{141}
 }
 
 func (x *DebugAuthCacheEntry) GetHost() string {
@@ -10449,7 +10737,7 @@ type DebugGitHubSync struct {
 
 func (x *DebugGitHubSync) Reset() {
 	*x = DebugGitHubSync{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[138]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[142]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10461,7 +10749,7 @@ func (x *DebugGitHubSync) String() string {
 func (*DebugGitHubSync) ProtoMessage() {}
 
 func (x *DebugGitHubSync) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[138]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[142]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10474,7 +10762,7 @@ func (x *DebugGitHubSync) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DebugGitHubSync.ProtoReflect.Descriptor instead.
 func (*DebugGitHubSync) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{138}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{142}
 }
 
 func (x *DebugGitHubSync) GetStatus() *GitHubSyncStatus {
@@ -10603,7 +10891,7 @@ type DebugReport struct {
 
 func (x *DebugReport) Reset() {
 	*x = DebugReport{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[139]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[143]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10615,7 +10903,7 @@ func (x *DebugReport) String() string {
 func (*DebugReport) ProtoMessage() {}
 
 func (x *DebugReport) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[139]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[143]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10628,7 +10916,7 @@ func (x *DebugReport) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DebugReport.ProtoReflect.Descriptor instead.
 func (*DebugReport) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{139}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{143}
 }
 
 func (x *DebugReport) GetProblems() []*DebugProblem {
@@ -10703,7 +10991,7 @@ type GetDebugReportRequest struct {
 
 func (x *GetDebugReportRequest) Reset() {
 	*x = GetDebugReportRequest{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[140]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[144]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10715,7 +11003,7 @@ func (x *GetDebugReportRequest) String() string {
 func (*GetDebugReportRequest) ProtoMessage() {}
 
 func (x *GetDebugReportRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[140]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[144]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10728,7 +11016,7 @@ func (x *GetDebugReportRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetDebugReportRequest.ProtoReflect.Descriptor instead.
 func (*GetDebugReportRequest) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{140}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{144}
 }
 
 // GetDebugReportResponse は診断レポートと、その整形済みテキストを返す。
@@ -10744,7 +11032,7 @@ type GetDebugReportResponse struct {
 
 func (x *GetDebugReportResponse) Reset() {
 	*x = GetDebugReportResponse{}
-	mi := &file_nnx_v1_nnx_proto_msgTypes[141]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[145]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10756,7 +11044,7 @@ func (x *GetDebugReportResponse) String() string {
 func (*GetDebugReportResponse) ProtoMessage() {}
 
 func (x *GetDebugReportResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_nnx_v1_nnx_proto_msgTypes[141]
+	mi := &file_nnx_v1_nnx_proto_msgTypes[145]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10769,7 +11057,7 @@ func (x *GetDebugReportResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetDebugReportResponse.ProtoReflect.Descriptor instead.
 func (*GetDebugReportResponse) Descriptor() ([]byte, []int) {
-	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{141}
+	return file_nnx_v1_nnx_proto_rawDescGZIP(), []int{145}
 }
 
 func (x *GetDebugReportResponse) GetReport() *DebugReport {
@@ -10990,7 +11278,15 @@ const file_nnx_v1_nnx_proto_rawDesc = "" +
 	"\x14DeleteProjectRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x18\n" +
 	"\acascade\x18\x02 \x01(\bR\acascade\"\x17\n" +
-	"\x15DeleteProjectResponse\"y\n" +
+	"\x15DeleteProjectResponse\"l\n" +
+	"\x12MoveProjectRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
+	"\tbefore_id\x18\x02 \x01(\tH\x00R\bbeforeId\x12\x1b\n" +
+	"\bafter_id\x18\x03 \x01(\tH\x00R\aafterIdB\n" +
+	"\n" +
+	"\bposition\"@\n" +
+	"\x13MoveProjectResponse\x12)\n" +
+	"\aproject\x18\x01 \x01(\v2\x0f.nnx.v1.ProjectR\aproject\"y\n" +
 	"\x14CreateFeatureRequest\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12 \n" +
 	"\vdescription\x18\x03 \x01(\tR\vdescription\x12\x1d\n" +
@@ -11020,7 +11316,15 @@ const file_nnx_v1_nnx_proto_rawDesc = "" +
 	"\x14DeleteFeatureRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x18\n" +
 	"\acascade\x18\x02 \x01(\bR\acascade\"\x17\n" +
-	"\x15DeleteFeatureResponse\"\xb8\x01\n" +
+	"\x15DeleteFeatureResponse\"l\n" +
+	"\x12MoveFeatureRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
+	"\tbefore_id\x18\x02 \x01(\tH\x00R\bbeforeId\x12\x1b\n" +
+	"\bafter_id\x18\x03 \x01(\tH\x00R\aafterIdB\n" +
+	"\n" +
+	"\bposition\"@\n" +
+	"\x13MoveFeatureResponse\x12)\n" +
+	"\afeature\x18\x01 \x01(\v2\x0f.nnx.v1.FeatureR\afeature\"\xb8\x01\n" +
 	"\x11CreateTaskRequest\x12\x1d\n" +
 	"\n" +
 	"feature_id\x18\x01 \x01(\tR\tfeatureId\x12\x14\n" +
@@ -11614,7 +11918,7 @@ const file_nnx_v1_nnx_proto_rawDesc = "" +
 	"\x11BlockedReasonCode\x12#\n" +
 	"\x1fBLOCKED_REASON_CODE_UNSPECIFIED\x10\x00\x122\n" +
 	".BLOCKED_REASON_CODE_DEPENDENCY_DATA_INCOMPLETE\x10\x01\x12+\n" +
-	"'BLOCKED_REASON_CODE_WAITING_FOR_BLOCKER\x10\x03\"\x04\b\x02\x10\x02*\xe2\f\n" +
+	"'BLOCKED_REASON_CODE_WAITING_FOR_BLOCKER\x10\x03\"\x04\b\x02\x10\x02*\x8a\r\n" +
 	"\x0fDomainErrorCode\x12!\n" +
 	"\x1dDOMAIN_ERROR_CODE_UNSPECIFIED\x10\x00\x12.\n" +
 	"*DOMAIN_ERROR_CODE_CROSS_FEATURE_DEPENDENCY\x10\x02\x12\x1b\n" +
@@ -11649,7 +11953,8 @@ const file_nnx_v1_nnx_proto_rawDesc = "" +
 	"+DOMAIN_ERROR_CODE_PULL_REQUEST_ON_WORK_TASK\x10$\x12/\n" +
 	"+DOMAIN_ERROR_CODE_DUPLICATE_TASK_GROUP_NAME\x10%\x12.\n" +
 	"*DOMAIN_ERROR_CODE_INVALID_TASK_GROUP_COLOR\x10&\x12(\n" +
-	"$DOMAIN_ERROR_CODE_INVALID_TASK_COLOR\x10'\"\x04\b\n" +
+	"$DOMAIN_ERROR_CODE_INVALID_TASK_COLOR\x10'\x12&\n" +
+	"\"DOMAIN_ERROR_CODE_INVALID_POSITION\x10(\"\x04\b\n" +
 	"\x10\n" +
 	"\"\x04\b\r\x10\r\"\x04\b\x0e\x10\x0e\"\x04\b\x13\x10\x13\"\x04\b\x14\x10\x14*\x1eDOMAIN_ERROR_CODE_INVALID_KIND*\x1eDOMAIN_ERROR_CODE_INVALID_SEED*\x1eDOMAIN_ERROR_CODE_INVALID_SLUG*-DOMAIN_ERROR_CODE_PULL_REQUEST_ON_MANUAL_TASK*\xd6\x01\n" +
 	"\x14GithubAuthMethodType\x12'\n" +
@@ -11684,17 +11989,19 @@ const file_nnx_v1_nnx_proto_rawDesc = "" +
 	"\"UPDATE_DISABLED_REASON_UNSPECIFIED\x10\x00\x12,\n" +
 	"(UPDATE_DISABLED_REASON_DEVELOPMENT_BUILD\x10\x01\x12\x1f\n" +
 	"\x1bUPDATE_DISABLED_REASON_DEMO\x10\x02\x12.\n" +
-	"*UPDATE_DISABLED_REASON_EXCLUDED_FROM_BUILD\x10\x032\x90 \n" +
+	"*UPDATE_DISABLED_REASON_EXCLUDED_FROM_BUILD\x10\x032\xa0!\n" +
 	"\n" +
 	"NNXService\x12F\n" +
 	"\vGetSnapshot\x12\x1a.nnx.v1.GetSnapshotRequest\x1a\x1b.nnx.v1.GetSnapshotResponse\x12N\n" +
 	"\rWatchRevision\x12\x1c.nnx.v1.WatchRevisionRequest\x1a\x1d.nnx.v1.WatchRevisionResponse0\x01\x12L\n" +
 	"\rCreateProject\x12\x1c.nnx.v1.CreateProjectRequest\x1a\x1d.nnx.v1.CreateProjectResponse\x12L\n" +
 	"\rUpdateProject\x12\x1c.nnx.v1.UpdateProjectRequest\x1a\x1d.nnx.v1.UpdateProjectResponse\x12L\n" +
-	"\rDeleteProject\x12\x1c.nnx.v1.DeleteProjectRequest\x1a\x1d.nnx.v1.DeleteProjectResponse\x12L\n" +
+	"\rDeleteProject\x12\x1c.nnx.v1.DeleteProjectRequest\x1a\x1d.nnx.v1.DeleteProjectResponse\x12F\n" +
+	"\vMoveProject\x12\x1a.nnx.v1.MoveProjectRequest\x1a\x1b.nnx.v1.MoveProjectResponse\x12L\n" +
 	"\rCreateFeature\x12\x1c.nnx.v1.CreateFeatureRequest\x1a\x1d.nnx.v1.CreateFeatureResponse\x12L\n" +
 	"\rUpdateFeature\x12\x1c.nnx.v1.UpdateFeatureRequest\x1a\x1d.nnx.v1.UpdateFeatureResponse\x12L\n" +
-	"\rDeleteFeature\x12\x1c.nnx.v1.DeleteFeatureRequest\x1a\x1d.nnx.v1.DeleteFeatureResponse\x12C\n" +
+	"\rDeleteFeature\x12\x1c.nnx.v1.DeleteFeatureRequest\x1a\x1d.nnx.v1.DeleteFeatureResponse\x12F\n" +
+	"\vMoveFeature\x12\x1a.nnx.v1.MoveFeatureRequest\x1a\x1b.nnx.v1.MoveFeatureResponse\x12C\n" +
 	"\n" +
 	"CreateTask\x12\x19.nnx.v1.CreateTaskRequest\x1a\x1a.nnx.v1.CreateTaskResponse\x12C\n" +
 	"\n" +
@@ -11753,7 +12060,7 @@ func file_nnx_v1_nnx_proto_rawDescGZIP() []byte {
 }
 
 var file_nnx_v1_nnx_proto_enumTypes = make([]protoimpl.EnumInfo, 17)
-var file_nnx_v1_nnx_proto_msgTypes = make([]protoimpl.MessageInfo, 144)
+var file_nnx_v1_nnx_proto_msgTypes = make([]protoimpl.MessageInfo, 148)
 var file_nnx_v1_nnx_proto_goTypes = []any{
 	(FeatureStatus)(0),                       // 0: nnx.v1.FeatureStatus
 	(TaskKind)(0),                            // 1: nnx.v1.TaskKind
@@ -11799,123 +12106,127 @@ var file_nnx_v1_nnx_proto_goTypes = []any{
 	(*UpdateProjectResponse)(nil),            // 41: nnx.v1.UpdateProjectResponse
 	(*DeleteProjectRequest)(nil),             // 42: nnx.v1.DeleteProjectRequest
 	(*DeleteProjectResponse)(nil),            // 43: nnx.v1.DeleteProjectResponse
-	(*CreateFeatureRequest)(nil),             // 44: nnx.v1.CreateFeatureRequest
-	(*CreateFeatureResponse)(nil),            // 45: nnx.v1.CreateFeatureResponse
-	(*UpdateFeatureRequest)(nil),             // 46: nnx.v1.UpdateFeatureRequest
-	(*UpdateFeatureResponse)(nil),            // 47: nnx.v1.UpdateFeatureResponse
-	(*DeleteFeatureRequest)(nil),             // 48: nnx.v1.DeleteFeatureRequest
-	(*DeleteFeatureResponse)(nil),            // 49: nnx.v1.DeleteFeatureResponse
-	(*CreateTaskRequest)(nil),                // 50: nnx.v1.CreateTaskRequest
-	(*CreateTaskResponse)(nil),               // 51: nnx.v1.CreateTaskResponse
-	(*UpdateTaskRequest)(nil),                // 52: nnx.v1.UpdateTaskRequest
-	(*UpdateTaskResponse)(nil),               // 53: nnx.v1.UpdateTaskResponse
-	(*DeleteTaskRequest)(nil),                // 54: nnx.v1.DeleteTaskRequest
-	(*DeleteTaskResponse)(nil),               // 55: nnx.v1.DeleteTaskResponse
-	(*TaskGroup)(nil),                        // 56: nnx.v1.TaskGroup
-	(*CreateTaskGroupRequest)(nil),           // 57: nnx.v1.CreateTaskGroupRequest
-	(*CreateTaskGroupResponse)(nil),          // 58: nnx.v1.CreateTaskGroupResponse
-	(*UpdateTaskGroupRequest)(nil),           // 59: nnx.v1.UpdateTaskGroupRequest
-	(*UpdateTaskGroupResponse)(nil),          // 60: nnx.v1.UpdateTaskGroupResponse
-	(*DeleteTaskGroupRequest)(nil),           // 61: nnx.v1.DeleteTaskGroupRequest
-	(*DeleteTaskGroupResponse)(nil),          // 62: nnx.v1.DeleteTaskGroupResponse
-	(*AddDependencyRequest)(nil),             // 63: nnx.v1.AddDependencyRequest
-	(*AddDependencyResponse)(nil),            // 64: nnx.v1.AddDependencyResponse
-	(*RemoveDependencyRequest)(nil),          // 65: nnx.v1.RemoveDependencyRequest
-	(*RemoveDependencyResponse)(nil),         // 66: nnx.v1.RemoveDependencyResponse
-	(*AttachPullRequestRequest)(nil),         // 67: nnx.v1.AttachPullRequestRequest
-	(*AttachPullRequestResponse)(nil),        // 68: nnx.v1.AttachPullRequestResponse
-	(*DetachPullRequestRequest)(nil),         // 69: nnx.v1.DetachPullRequestRequest
-	(*DetachPullRequestResponse)(nil),        // 70: nnx.v1.DetachPullRequestResponse
-	(*AddDocumentRequest)(nil),               // 71: nnx.v1.AddDocumentRequest
-	(*AddDocumentResponse)(nil),              // 72: nnx.v1.AddDocumentResponse
-	(*GetDocumentRequest)(nil),               // 73: nnx.v1.GetDocumentRequest
-	(*GetDocumentResponse)(nil),              // 74: nnx.v1.GetDocumentResponse
-	(*UpdateDocumentRequest)(nil),            // 75: nnx.v1.UpdateDocumentRequest
-	(*UpdateDocumentResponse)(nil),           // 76: nnx.v1.UpdateDocumentResponse
-	(*DeleteDocumentRequest)(nil),            // 77: nnx.v1.DeleteDocumentRequest
-	(*DeleteDocumentResponse)(nil),           // 78: nnx.v1.DeleteDocumentResponse
-	(*ReadDocumentContentRequest)(nil),       // 79: nnx.v1.ReadDocumentContentRequest
-	(*ReadDocumentContentResponse)(nil),      // 80: nnx.v1.ReadDocumentContentResponse
-	(*SelectLocalFileRequest)(nil),           // 81: nnx.v1.SelectLocalFileRequest
-	(*SelectLocalFileResponse)(nil),          // 82: nnx.v1.SelectLocalFileResponse
-	(*GitHubHost)(nil),                       // 83: nnx.v1.GitHubHost
-	(*GitHubAuthMethod)(nil),                 // 84: nnx.v1.GitHubAuthMethod
-	(*GitHubConfig)(nil),                     // 85: nnx.v1.GitHubConfig
-	(*GetConfigRequest)(nil),                 // 86: nnx.v1.GetConfigRequest
-	(*GetConfigResponse)(nil),                // 87: nnx.v1.GetConfigResponse
-	(*GetTaskLabelConfigRequest)(nil),        // 88: nnx.v1.GetTaskLabelConfigRequest
-	(*TaskLabelConfig)(nil),                  // 89: nnx.v1.TaskLabelConfig
-	(*GetTaskLabelConfigResponse)(nil),       // 90: nnx.v1.GetTaskLabelConfigResponse
-	(*UpdateTaskLabelConfigRequest)(nil),     // 91: nnx.v1.UpdateTaskLabelConfigRequest
-	(*UpdateTaskLabelConfigResponse)(nil),    // 92: nnx.v1.UpdateTaskLabelConfigResponse
-	(*UpdateGitHubSyncConfigRequest)(nil),    // 93: nnx.v1.UpdateGitHubSyncConfigRequest
-	(*UpdateGitHubSyncConfigResponse)(nil),   // 94: nnx.v1.UpdateGitHubSyncConfigResponse
-	(*UpdateLanguageConfigRequest)(nil),      // 95: nnx.v1.UpdateLanguageConfigRequest
-	(*UpdateLanguageConfigResponse)(nil),     // 96: nnx.v1.UpdateLanguageConfigResponse
-	(*AddGitHubHostRequest)(nil),             // 97: nnx.v1.AddGitHubHostRequest
-	(*AddGitHubHostResponse)(nil),            // 98: nnx.v1.AddGitHubHostResponse
-	(*UpdateGitHubHostRequest)(nil),          // 99: nnx.v1.UpdateGitHubHostRequest
-	(*UpdateGitHubHostResponse)(nil),         // 100: nnx.v1.UpdateGitHubHostResponse
-	(*DeleteGitHubHostRequest)(nil),          // 101: nnx.v1.DeleteGitHubHostRequest
-	(*DeleteGitHubHostResponse)(nil),         // 102: nnx.v1.DeleteGitHubHostResponse
-	(*AddGitHubAuthMethodRequest)(nil),       // 103: nnx.v1.AddGitHubAuthMethodRequest
-	(*AddGitHubAuthMethodResponse)(nil),      // 104: nnx.v1.AddGitHubAuthMethodResponse
-	(*UpdateGitHubAuthMethodRequest)(nil),    // 105: nnx.v1.UpdateGitHubAuthMethodRequest
-	(*UpdateGitHubAuthMethodResponse)(nil),   // 106: nnx.v1.UpdateGitHubAuthMethodResponse
-	(*DeleteGitHubAuthMethodRequest)(nil),    // 107: nnx.v1.DeleteGitHubAuthMethodRequest
-	(*DeleteGitHubAuthMethodResponse)(nil),   // 108: nnx.v1.DeleteGitHubAuthMethodResponse
-	(*ReorderGitHubAuthMethodsRequest)(nil),  // 109: nnx.v1.ReorderGitHubAuthMethodsRequest
-	(*ReorderGitHubAuthMethodsResponse)(nil), // 110: nnx.v1.ReorderGitHubAuthMethodsResponse
-	(*ValidateConfigRequest)(nil),            // 111: nnx.v1.ValidateConfigRequest
-	(*ValidateConfigResponse)(nil),           // 112: nnx.v1.ValidateConfigResponse
-	(*PromptTemplates)(nil),                  // 113: nnx.v1.PromptTemplates
-	(*GetPromptTemplatesRequest)(nil),        // 114: nnx.v1.GetPromptTemplatesRequest
-	(*GetPromptTemplatesResponse)(nil),       // 115: nnx.v1.GetPromptTemplatesResponse
-	(*UpdatePromptTemplatesRequest)(nil),     // 116: nnx.v1.UpdatePromptTemplatesRequest
-	(*UpdatePromptTemplatesResponse)(nil),    // 117: nnx.v1.UpdatePromptTemplatesResponse
-	(*GetTaskPromptRequest)(nil),             // 118: nnx.v1.GetTaskPromptRequest
-	(*GetTaskPromptResponse)(nil),            // 119: nnx.v1.GetTaskPromptResponse
-	(*GetBatchPromptRequest)(nil),            // 120: nnx.v1.GetBatchPromptRequest
-	(*GetBatchPromptResponse)(nil),           // 121: nnx.v1.GetBatchPromptResponse
-	(*SyncRequest)(nil),                      // 122: nnx.v1.SyncRequest
-	(*SyncResponse)(nil),                     // 123: nnx.v1.SyncResponse
-	(*GitHubSyncStatus)(nil),                 // 124: nnx.v1.GitHubSyncStatus
-	(*GetGitHubSyncStatusRequest)(nil),       // 125: nnx.v1.GetGitHubSyncStatusRequest
-	(*GetGitHubSyncStatusResponse)(nil),      // 126: nnx.v1.GetGitHubSyncStatusResponse
-	(*SyncGitHubIfDueRequest)(nil),           // 127: nnx.v1.SyncGitHubIfDueRequest
-	(*SyncGitHubIfDueResponse)(nil),          // 128: nnx.v1.SyncGitHubIfDueResponse
-	(*UpdateRelease)(nil),                    // 129: nnx.v1.UpdateRelease
-	(*UpdateStatus)(nil),                     // 130: nnx.v1.UpdateStatus
-	(*GetUpdateStatusRequest)(nil),           // 131: nnx.v1.GetUpdateStatusRequest
-	(*GetUpdateStatusResponse)(nil),          // 132: nnx.v1.GetUpdateStatusResponse
-	(*SkipUpdateVersionRequest)(nil),         // 133: nnx.v1.SkipUpdateVersionRequest
-	(*SkipUpdateVersionResponse)(nil),        // 134: nnx.v1.SkipUpdateVersionResponse
-	(*ApplyUpdateRequest)(nil),               // 135: nnx.v1.ApplyUpdateRequest
-	(*ApplyUpdateResponse)(nil),              // 136: nnx.v1.ApplyUpdateResponse
-	(*ValidateRequest)(nil),                  // 137: nnx.v1.ValidateRequest
-	(*ValidateResponse)(nil),                 // 138: nnx.v1.ValidateResponse
-	(*DebugProblem)(nil),                     // 139: nnx.v1.DebugProblem
-	(*DebugBuild)(nil),                       // 140: nnx.v1.DebugBuild
-	(*DebugRuntime)(nil),                     // 141: nnx.v1.DebugRuntime
-	(*DebugDaemon)(nil),                      // 142: nnx.v1.DebugDaemon
-	(*DebugEnvironmentVariable)(nil),         // 143: nnx.v1.DebugEnvironmentVariable
-	(*DebugPaths)(nil),                       // 144: nnx.v1.DebugPaths
-	(*DebugConfigHost)(nil),                  // 145: nnx.v1.DebugConfigHost
-	(*DebugConfigAuthMethod)(nil),            // 146: nnx.v1.DebugConfigAuthMethod
-	(*DebugConfig)(nil),                      // 147: nnx.v1.DebugConfig
-	(*DebugDatabaseFile)(nil),                // 148: nnx.v1.DebugDatabaseFile
-	(*DebugStorage)(nil),                     // 149: nnx.v1.DebugStorage
-	(*DebugCount)(nil),                       // 150: nnx.v1.DebugCount
-	(*DebugData)(nil),                        // 151: nnx.v1.DebugData
-	(*DebugSyncFailure)(nil),                 // 152: nnx.v1.DebugSyncFailure
-	(*DebugErrorGroup)(nil),                  // 153: nnx.v1.DebugErrorGroup
-	(*DebugAuthCacheEntry)(nil),              // 154: nnx.v1.DebugAuthCacheEntry
-	(*DebugGitHubSync)(nil),                  // 155: nnx.v1.DebugGitHubSync
-	(*DebugReport)(nil),                      // 156: nnx.v1.DebugReport
-	(*GetDebugReportRequest)(nil),            // 157: nnx.v1.GetDebugReportRequest
-	(*GetDebugReportResponse)(nil),           // 158: nnx.v1.GetDebugReportResponse
-	nil,                                      // 159: nnx.v1.TaskLabelOverrides.ValuesEntry
-	nil,                                      // 160: nnx.v1.TaskLabelOverridesUpdate.ValuesEntry
+	(*MoveProjectRequest)(nil),               // 44: nnx.v1.MoveProjectRequest
+	(*MoveProjectResponse)(nil),              // 45: nnx.v1.MoveProjectResponse
+	(*CreateFeatureRequest)(nil),             // 46: nnx.v1.CreateFeatureRequest
+	(*CreateFeatureResponse)(nil),            // 47: nnx.v1.CreateFeatureResponse
+	(*UpdateFeatureRequest)(nil),             // 48: nnx.v1.UpdateFeatureRequest
+	(*UpdateFeatureResponse)(nil),            // 49: nnx.v1.UpdateFeatureResponse
+	(*DeleteFeatureRequest)(nil),             // 50: nnx.v1.DeleteFeatureRequest
+	(*DeleteFeatureResponse)(nil),            // 51: nnx.v1.DeleteFeatureResponse
+	(*MoveFeatureRequest)(nil),               // 52: nnx.v1.MoveFeatureRequest
+	(*MoveFeatureResponse)(nil),              // 53: nnx.v1.MoveFeatureResponse
+	(*CreateTaskRequest)(nil),                // 54: nnx.v1.CreateTaskRequest
+	(*CreateTaskResponse)(nil),               // 55: nnx.v1.CreateTaskResponse
+	(*UpdateTaskRequest)(nil),                // 56: nnx.v1.UpdateTaskRequest
+	(*UpdateTaskResponse)(nil),               // 57: nnx.v1.UpdateTaskResponse
+	(*DeleteTaskRequest)(nil),                // 58: nnx.v1.DeleteTaskRequest
+	(*DeleteTaskResponse)(nil),               // 59: nnx.v1.DeleteTaskResponse
+	(*TaskGroup)(nil),                        // 60: nnx.v1.TaskGroup
+	(*CreateTaskGroupRequest)(nil),           // 61: nnx.v1.CreateTaskGroupRequest
+	(*CreateTaskGroupResponse)(nil),          // 62: nnx.v1.CreateTaskGroupResponse
+	(*UpdateTaskGroupRequest)(nil),           // 63: nnx.v1.UpdateTaskGroupRequest
+	(*UpdateTaskGroupResponse)(nil),          // 64: nnx.v1.UpdateTaskGroupResponse
+	(*DeleteTaskGroupRequest)(nil),           // 65: nnx.v1.DeleteTaskGroupRequest
+	(*DeleteTaskGroupResponse)(nil),          // 66: nnx.v1.DeleteTaskGroupResponse
+	(*AddDependencyRequest)(nil),             // 67: nnx.v1.AddDependencyRequest
+	(*AddDependencyResponse)(nil),            // 68: nnx.v1.AddDependencyResponse
+	(*RemoveDependencyRequest)(nil),          // 69: nnx.v1.RemoveDependencyRequest
+	(*RemoveDependencyResponse)(nil),         // 70: nnx.v1.RemoveDependencyResponse
+	(*AttachPullRequestRequest)(nil),         // 71: nnx.v1.AttachPullRequestRequest
+	(*AttachPullRequestResponse)(nil),        // 72: nnx.v1.AttachPullRequestResponse
+	(*DetachPullRequestRequest)(nil),         // 73: nnx.v1.DetachPullRequestRequest
+	(*DetachPullRequestResponse)(nil),        // 74: nnx.v1.DetachPullRequestResponse
+	(*AddDocumentRequest)(nil),               // 75: nnx.v1.AddDocumentRequest
+	(*AddDocumentResponse)(nil),              // 76: nnx.v1.AddDocumentResponse
+	(*GetDocumentRequest)(nil),               // 77: nnx.v1.GetDocumentRequest
+	(*GetDocumentResponse)(nil),              // 78: nnx.v1.GetDocumentResponse
+	(*UpdateDocumentRequest)(nil),            // 79: nnx.v1.UpdateDocumentRequest
+	(*UpdateDocumentResponse)(nil),           // 80: nnx.v1.UpdateDocumentResponse
+	(*DeleteDocumentRequest)(nil),            // 81: nnx.v1.DeleteDocumentRequest
+	(*DeleteDocumentResponse)(nil),           // 82: nnx.v1.DeleteDocumentResponse
+	(*ReadDocumentContentRequest)(nil),       // 83: nnx.v1.ReadDocumentContentRequest
+	(*ReadDocumentContentResponse)(nil),      // 84: nnx.v1.ReadDocumentContentResponse
+	(*SelectLocalFileRequest)(nil),           // 85: nnx.v1.SelectLocalFileRequest
+	(*SelectLocalFileResponse)(nil),          // 86: nnx.v1.SelectLocalFileResponse
+	(*GitHubHost)(nil),                       // 87: nnx.v1.GitHubHost
+	(*GitHubAuthMethod)(nil),                 // 88: nnx.v1.GitHubAuthMethod
+	(*GitHubConfig)(nil),                     // 89: nnx.v1.GitHubConfig
+	(*GetConfigRequest)(nil),                 // 90: nnx.v1.GetConfigRequest
+	(*GetConfigResponse)(nil),                // 91: nnx.v1.GetConfigResponse
+	(*GetTaskLabelConfigRequest)(nil),        // 92: nnx.v1.GetTaskLabelConfigRequest
+	(*TaskLabelConfig)(nil),                  // 93: nnx.v1.TaskLabelConfig
+	(*GetTaskLabelConfigResponse)(nil),       // 94: nnx.v1.GetTaskLabelConfigResponse
+	(*UpdateTaskLabelConfigRequest)(nil),     // 95: nnx.v1.UpdateTaskLabelConfigRequest
+	(*UpdateTaskLabelConfigResponse)(nil),    // 96: nnx.v1.UpdateTaskLabelConfigResponse
+	(*UpdateGitHubSyncConfigRequest)(nil),    // 97: nnx.v1.UpdateGitHubSyncConfigRequest
+	(*UpdateGitHubSyncConfigResponse)(nil),   // 98: nnx.v1.UpdateGitHubSyncConfigResponse
+	(*UpdateLanguageConfigRequest)(nil),      // 99: nnx.v1.UpdateLanguageConfigRequest
+	(*UpdateLanguageConfigResponse)(nil),     // 100: nnx.v1.UpdateLanguageConfigResponse
+	(*AddGitHubHostRequest)(nil),             // 101: nnx.v1.AddGitHubHostRequest
+	(*AddGitHubHostResponse)(nil),            // 102: nnx.v1.AddGitHubHostResponse
+	(*UpdateGitHubHostRequest)(nil),          // 103: nnx.v1.UpdateGitHubHostRequest
+	(*UpdateGitHubHostResponse)(nil),         // 104: nnx.v1.UpdateGitHubHostResponse
+	(*DeleteGitHubHostRequest)(nil),          // 105: nnx.v1.DeleteGitHubHostRequest
+	(*DeleteGitHubHostResponse)(nil),         // 106: nnx.v1.DeleteGitHubHostResponse
+	(*AddGitHubAuthMethodRequest)(nil),       // 107: nnx.v1.AddGitHubAuthMethodRequest
+	(*AddGitHubAuthMethodResponse)(nil),      // 108: nnx.v1.AddGitHubAuthMethodResponse
+	(*UpdateGitHubAuthMethodRequest)(nil),    // 109: nnx.v1.UpdateGitHubAuthMethodRequest
+	(*UpdateGitHubAuthMethodResponse)(nil),   // 110: nnx.v1.UpdateGitHubAuthMethodResponse
+	(*DeleteGitHubAuthMethodRequest)(nil),    // 111: nnx.v1.DeleteGitHubAuthMethodRequest
+	(*DeleteGitHubAuthMethodResponse)(nil),   // 112: nnx.v1.DeleteGitHubAuthMethodResponse
+	(*ReorderGitHubAuthMethodsRequest)(nil),  // 113: nnx.v1.ReorderGitHubAuthMethodsRequest
+	(*ReorderGitHubAuthMethodsResponse)(nil), // 114: nnx.v1.ReorderGitHubAuthMethodsResponse
+	(*ValidateConfigRequest)(nil),            // 115: nnx.v1.ValidateConfigRequest
+	(*ValidateConfigResponse)(nil),           // 116: nnx.v1.ValidateConfigResponse
+	(*PromptTemplates)(nil),                  // 117: nnx.v1.PromptTemplates
+	(*GetPromptTemplatesRequest)(nil),        // 118: nnx.v1.GetPromptTemplatesRequest
+	(*GetPromptTemplatesResponse)(nil),       // 119: nnx.v1.GetPromptTemplatesResponse
+	(*UpdatePromptTemplatesRequest)(nil),     // 120: nnx.v1.UpdatePromptTemplatesRequest
+	(*UpdatePromptTemplatesResponse)(nil),    // 121: nnx.v1.UpdatePromptTemplatesResponse
+	(*GetTaskPromptRequest)(nil),             // 122: nnx.v1.GetTaskPromptRequest
+	(*GetTaskPromptResponse)(nil),            // 123: nnx.v1.GetTaskPromptResponse
+	(*GetBatchPromptRequest)(nil),            // 124: nnx.v1.GetBatchPromptRequest
+	(*GetBatchPromptResponse)(nil),           // 125: nnx.v1.GetBatchPromptResponse
+	(*SyncRequest)(nil),                      // 126: nnx.v1.SyncRequest
+	(*SyncResponse)(nil),                     // 127: nnx.v1.SyncResponse
+	(*GitHubSyncStatus)(nil),                 // 128: nnx.v1.GitHubSyncStatus
+	(*GetGitHubSyncStatusRequest)(nil),       // 129: nnx.v1.GetGitHubSyncStatusRequest
+	(*GetGitHubSyncStatusResponse)(nil),      // 130: nnx.v1.GetGitHubSyncStatusResponse
+	(*SyncGitHubIfDueRequest)(nil),           // 131: nnx.v1.SyncGitHubIfDueRequest
+	(*SyncGitHubIfDueResponse)(nil),          // 132: nnx.v1.SyncGitHubIfDueResponse
+	(*UpdateRelease)(nil),                    // 133: nnx.v1.UpdateRelease
+	(*UpdateStatus)(nil),                     // 134: nnx.v1.UpdateStatus
+	(*GetUpdateStatusRequest)(nil),           // 135: nnx.v1.GetUpdateStatusRequest
+	(*GetUpdateStatusResponse)(nil),          // 136: nnx.v1.GetUpdateStatusResponse
+	(*SkipUpdateVersionRequest)(nil),         // 137: nnx.v1.SkipUpdateVersionRequest
+	(*SkipUpdateVersionResponse)(nil),        // 138: nnx.v1.SkipUpdateVersionResponse
+	(*ApplyUpdateRequest)(nil),               // 139: nnx.v1.ApplyUpdateRequest
+	(*ApplyUpdateResponse)(nil),              // 140: nnx.v1.ApplyUpdateResponse
+	(*ValidateRequest)(nil),                  // 141: nnx.v1.ValidateRequest
+	(*ValidateResponse)(nil),                 // 142: nnx.v1.ValidateResponse
+	(*DebugProblem)(nil),                     // 143: nnx.v1.DebugProblem
+	(*DebugBuild)(nil),                       // 144: nnx.v1.DebugBuild
+	(*DebugRuntime)(nil),                     // 145: nnx.v1.DebugRuntime
+	(*DebugDaemon)(nil),                      // 146: nnx.v1.DebugDaemon
+	(*DebugEnvironmentVariable)(nil),         // 147: nnx.v1.DebugEnvironmentVariable
+	(*DebugPaths)(nil),                       // 148: nnx.v1.DebugPaths
+	(*DebugConfigHost)(nil),                  // 149: nnx.v1.DebugConfigHost
+	(*DebugConfigAuthMethod)(nil),            // 150: nnx.v1.DebugConfigAuthMethod
+	(*DebugConfig)(nil),                      // 151: nnx.v1.DebugConfig
+	(*DebugDatabaseFile)(nil),                // 152: nnx.v1.DebugDatabaseFile
+	(*DebugStorage)(nil),                     // 153: nnx.v1.DebugStorage
+	(*DebugCount)(nil),                       // 154: nnx.v1.DebugCount
+	(*DebugData)(nil),                        // 155: nnx.v1.DebugData
+	(*DebugSyncFailure)(nil),                 // 156: nnx.v1.DebugSyncFailure
+	(*DebugErrorGroup)(nil),                  // 157: nnx.v1.DebugErrorGroup
+	(*DebugAuthCacheEntry)(nil),              // 158: nnx.v1.DebugAuthCacheEntry
+	(*DebugGitHubSync)(nil),                  // 159: nnx.v1.DebugGitHubSync
+	(*DebugReport)(nil),                      // 160: nnx.v1.DebugReport
+	(*GetDebugReportRequest)(nil),            // 161: nnx.v1.GetDebugReportRequest
+	(*GetDebugReportResponse)(nil),           // 162: nnx.v1.GetDebugReportResponse
+	nil,                                      // 163: nnx.v1.TaskLabelOverrides.ValuesEntry
+	nil,                                      // 164: nnx.v1.TaskLabelOverridesUpdate.ValuesEntry
 }
 var file_nnx_v1_nnx_proto_depIdxs = []int32{
 	11,  // 0: nnx.v1.BlockedReason.code:type_name -> nnx.v1.BlockedReasonCode
@@ -11927,8 +12238,8 @@ var file_nnx_v1_nnx_proto_depIdxs = []int32{
 	21,  // 6: nnx.v1.Feature.prompt_overrides:type_name -> nnx.v1.PromptTemplateOverrides
 	24,  // 7: nnx.v1.Feature.task_label_overrides:type_name -> nnx.v1.TaskLabelOverrides
 	28,  // 8: nnx.v1.Feature.task_label_appearances:type_name -> nnx.v1.TaskLabelAppearances
-	159, // 9: nnx.v1.TaskLabelOverrides.values:type_name -> nnx.v1.TaskLabelOverrides.ValuesEntry
-	160, // 10: nnx.v1.TaskLabelOverridesUpdate.values:type_name -> nnx.v1.TaskLabelOverridesUpdate.ValuesEntry
+	163, // 9: nnx.v1.TaskLabelOverrides.values:type_name -> nnx.v1.TaskLabelOverrides.ValuesEntry
+	164, // 10: nnx.v1.TaskLabelOverridesUpdate.values:type_name -> nnx.v1.TaskLabelOverridesUpdate.ValuesEntry
 	27,  // 11: nnx.v1.TaskLabelAppearances.values:type_name -> nnx.v1.TaskLabelAppearance
 	2,   // 12: nnx.v1.Task.status:type_name -> nnx.v1.TaskStatus
 	3,   // 13: nnx.v1.Task.display_state:type_name -> nnx.v1.TaskDisplayState
@@ -11951,193 +12262,199 @@ var file_nnx_v1_nnx_proto_depIdxs = []int32{
 	29,  // 30: nnx.v1.Snapshot.conflict_tasks:type_name -> nnx.v1.Task
 	29,  // 31: nnx.v1.Snapshot.stale_tasks:type_name -> nnx.v1.Task
 	19,  // 32: nnx.v1.Snapshot.projects:type_name -> nnx.v1.Project
-	56,  // 33: nnx.v1.Snapshot.task_groups:type_name -> nnx.v1.TaskGroup
+	60,  // 33: nnx.v1.Snapshot.task_groups:type_name -> nnx.v1.TaskGroup
 	33,  // 34: nnx.v1.GetSnapshotResponse.snapshot:type_name -> nnx.v1.Snapshot
 	19,  // 35: nnx.v1.CreateProjectResponse.project:type_name -> nnx.v1.Project
 	22,  // 36: nnx.v1.UpdateProjectRequest.prompt_overrides:type_name -> nnx.v1.PromptTemplateOverridesUpdate
 	26,  // 37: nnx.v1.UpdateProjectRequest.task_label_overrides:type_name -> nnx.v1.TaskLabelOverridesUpdate
 	19,  // 38: nnx.v1.UpdateProjectResponse.project:type_name -> nnx.v1.Project
-	20,  // 39: nnx.v1.CreateFeatureResponse.feature:type_name -> nnx.v1.Feature
-	0,   // 40: nnx.v1.UpdateFeatureRequest.status:type_name -> nnx.v1.FeatureStatus
-	22,  // 41: nnx.v1.UpdateFeatureRequest.prompt_overrides:type_name -> nnx.v1.PromptTemplateOverridesUpdate
-	26,  // 42: nnx.v1.UpdateFeatureRequest.task_label_overrides:type_name -> nnx.v1.TaskLabelOverridesUpdate
-	20,  // 43: nnx.v1.UpdateFeatureResponse.feature:type_name -> nnx.v1.Feature
-	1,   // 44: nnx.v1.CreateTaskRequest.kind:type_name -> nnx.v1.TaskKind
-	29,  // 45: nnx.v1.CreateTaskResponse.task:type_name -> nnx.v1.Task
-	2,   // 46: nnx.v1.UpdateTaskRequest.status:type_name -> nnx.v1.TaskStatus
-	1,   // 47: nnx.v1.UpdateTaskRequest.kind:type_name -> nnx.v1.TaskKind
-	29,  // 48: nnx.v1.UpdateTaskResponse.task:type_name -> nnx.v1.Task
-	56,  // 49: nnx.v1.CreateTaskGroupResponse.task_group:type_name -> nnx.v1.TaskGroup
-	56,  // 50: nnx.v1.UpdateTaskGroupResponse.task_group:type_name -> nnx.v1.TaskGroup
-	30,  // 51: nnx.v1.AddDependencyResponse.dependency:type_name -> nnx.v1.Dependency
-	31,  // 52: nnx.v1.AttachPullRequestResponse.pull_request:type_name -> nnx.v1.PullRequest
-	32,  // 53: nnx.v1.AddDocumentResponse.document:type_name -> nnx.v1.Document
-	32,  // 54: nnx.v1.GetDocumentResponse.document:type_name -> nnx.v1.Document
-	32,  // 55: nnx.v1.UpdateDocumentResponse.document:type_name -> nnx.v1.Document
-	13,  // 56: nnx.v1.GitHubAuthMethod.type:type_name -> nnx.v1.GithubAuthMethodType
-	83,  // 57: nnx.v1.GitHubConfig.hosts:type_name -> nnx.v1.GitHubHost
-	84,  // 58: nnx.v1.GitHubConfig.auth_methods:type_name -> nnx.v1.GitHubAuthMethod
-	24,  // 59: nnx.v1.GitHubConfig.task_label_overrides:type_name -> nnx.v1.TaskLabelOverrides
-	28,  // 60: nnx.v1.GitHubConfig.built_in_task_label_appearances:type_name -> nnx.v1.TaskLabelAppearances
-	85,  // 61: nnx.v1.GetConfigResponse.config:type_name -> nnx.v1.GitHubConfig
-	24,  // 62: nnx.v1.TaskLabelConfig.overrides:type_name -> nnx.v1.TaskLabelOverrides
-	28,  // 63: nnx.v1.TaskLabelConfig.built_in:type_name -> nnx.v1.TaskLabelAppearances
-	89,  // 64: nnx.v1.GetTaskLabelConfigResponse.config:type_name -> nnx.v1.TaskLabelConfig
-	26,  // 65: nnx.v1.UpdateTaskLabelConfigRequest.overrides:type_name -> nnx.v1.TaskLabelOverridesUpdate
-	89,  // 66: nnx.v1.UpdateTaskLabelConfigResponse.config:type_name -> nnx.v1.TaskLabelConfig
-	85,  // 67: nnx.v1.UpdateGitHubSyncConfigResponse.config:type_name -> nnx.v1.GitHubConfig
-	85,  // 68: nnx.v1.UpdateLanguageConfigResponse.config:type_name -> nnx.v1.GitHubConfig
-	83,  // 69: nnx.v1.AddGitHubHostResponse.host:type_name -> nnx.v1.GitHubHost
-	83,  // 70: nnx.v1.UpdateGitHubHostResponse.host:type_name -> nnx.v1.GitHubHost
-	13,  // 71: nnx.v1.AddGitHubAuthMethodRequest.type:type_name -> nnx.v1.GithubAuthMethodType
-	84,  // 72: nnx.v1.AddGitHubAuthMethodResponse.auth_method:type_name -> nnx.v1.GitHubAuthMethod
-	13,  // 73: nnx.v1.UpdateGitHubAuthMethodRequest.type:type_name -> nnx.v1.GithubAuthMethodType
-	84,  // 74: nnx.v1.UpdateGitHubAuthMethodResponse.auth_method:type_name -> nnx.v1.GitHubAuthMethod
-	84,  // 75: nnx.v1.ReorderGitHubAuthMethodsResponse.auth_methods:type_name -> nnx.v1.GitHubAuthMethod
-	113, // 76: nnx.v1.GetPromptTemplatesResponse.templates:type_name -> nnx.v1.PromptTemplates
-	113, // 77: nnx.v1.GetPromptTemplatesResponse.built_in:type_name -> nnx.v1.PromptTemplates
-	113, // 78: nnx.v1.UpdatePromptTemplatesResponse.templates:type_name -> nnx.v1.PromptTemplates
-	14,  // 79: nnx.v1.GetTaskPromptRequest.kind:type_name -> nnx.v1.TaskPromptKind
-	14,  // 80: nnx.v1.GetTaskPromptResponse.kind:type_name -> nnx.v1.TaskPromptKind
-	14,  // 81: nnx.v1.GetBatchPromptRequest.kind:type_name -> nnx.v1.TaskPromptKind
-	14,  // 82: nnx.v1.GetBatchPromptResponse.kind:type_name -> nnx.v1.TaskPromptKind
-	124, // 83: nnx.v1.GetGitHubSyncStatusResponse.status:type_name -> nnx.v1.GitHubSyncStatus
-	124, // 84: nnx.v1.SyncGitHubIfDueResponse.status:type_name -> nnx.v1.GitHubSyncStatus
-	16,  // 85: nnx.v1.UpdateStatus.disabled_reason:type_name -> nnx.v1.UpdateDisabledReason
-	129, // 86: nnx.v1.UpdateStatus.releases:type_name -> nnx.v1.UpdateRelease
-	130, // 87: nnx.v1.GetUpdateStatusResponse.status:type_name -> nnx.v1.UpdateStatus
-	130, // 88: nnx.v1.SkipUpdateVersionResponse.status:type_name -> nnx.v1.UpdateStatus
-	15,  // 89: nnx.v1.DebugProblem.code:type_name -> nnx.v1.DebugProblemCode
-	143, // 90: nnx.v1.DebugPaths.environment_variables:type_name -> nnx.v1.DebugEnvironmentVariable
-	145, // 91: nnx.v1.DebugConfig.hosts:type_name -> nnx.v1.DebugConfigHost
-	146, // 92: nnx.v1.DebugConfig.auth_methods:type_name -> nnx.v1.DebugConfigAuthMethod
-	148, // 93: nnx.v1.DebugStorage.database_file:type_name -> nnx.v1.DebugDatabaseFile
-	150, // 94: nnx.v1.DebugData.feature_statuses:type_name -> nnx.v1.DebugCount
-	150, // 95: nnx.v1.DebugData.task_display_states:type_name -> nnx.v1.DebugCount
-	150, // 96: nnx.v1.DebugData.pull_request_display_states:type_name -> nnx.v1.DebugCount
-	150, // 97: nnx.v1.DebugData.pull_request_hosts:type_name -> nnx.v1.DebugCount
-	150, // 98: nnx.v1.DebugData.document_kinds:type_name -> nnx.v1.DebugCount
-	150, // 99: nnx.v1.DebugData.project_states:type_name -> nnx.v1.DebugCount
-	124, // 100: nnx.v1.DebugGitHubSync.status:type_name -> nnx.v1.GitHubSyncStatus
-	152, // 101: nnx.v1.DebugGitHubSync.host_failures:type_name -> nnx.v1.DebugSyncFailure
-	152, // 102: nnx.v1.DebugGitHubSync.repository_failures:type_name -> nnx.v1.DebugSyncFailure
-	153, // 103: nnx.v1.DebugGitHubSync.error_groups:type_name -> nnx.v1.DebugErrorGroup
-	154, // 104: nnx.v1.DebugGitHubSync.auth_cache:type_name -> nnx.v1.DebugAuthCacheEntry
-	139, // 105: nnx.v1.DebugReport.problems:type_name -> nnx.v1.DebugProblem
-	140, // 106: nnx.v1.DebugReport.build:type_name -> nnx.v1.DebugBuild
-	141, // 107: nnx.v1.DebugReport.runtime:type_name -> nnx.v1.DebugRuntime
-	144, // 108: nnx.v1.DebugReport.paths:type_name -> nnx.v1.DebugPaths
-	142, // 109: nnx.v1.DebugReport.daemon:type_name -> nnx.v1.DebugDaemon
-	147, // 110: nnx.v1.DebugReport.config:type_name -> nnx.v1.DebugConfig
-	149, // 111: nnx.v1.DebugReport.storage:type_name -> nnx.v1.DebugStorage
-	151, // 112: nnx.v1.DebugReport.records:type_name -> nnx.v1.DebugData
-	155, // 113: nnx.v1.DebugReport.github_sync:type_name -> nnx.v1.DebugGitHubSync
-	156, // 114: nnx.v1.GetDebugReportResponse.report:type_name -> nnx.v1.DebugReport
-	23,  // 115: nnx.v1.TaskLabelOverrides.ValuesEntry.value:type_name -> nnx.v1.TaskLabelOverride
-	25,  // 116: nnx.v1.TaskLabelOverridesUpdate.ValuesEntry.value:type_name -> nnx.v1.TaskLabelOverrideUpdate
-	34,  // 117: nnx.v1.NNXService.GetSnapshot:input_type -> nnx.v1.GetSnapshotRequest
-	36,  // 118: nnx.v1.NNXService.WatchRevision:input_type -> nnx.v1.WatchRevisionRequest
-	38,  // 119: nnx.v1.NNXService.CreateProject:input_type -> nnx.v1.CreateProjectRequest
-	40,  // 120: nnx.v1.NNXService.UpdateProject:input_type -> nnx.v1.UpdateProjectRequest
-	42,  // 121: nnx.v1.NNXService.DeleteProject:input_type -> nnx.v1.DeleteProjectRequest
-	44,  // 122: nnx.v1.NNXService.CreateFeature:input_type -> nnx.v1.CreateFeatureRequest
-	46,  // 123: nnx.v1.NNXService.UpdateFeature:input_type -> nnx.v1.UpdateFeatureRequest
-	48,  // 124: nnx.v1.NNXService.DeleteFeature:input_type -> nnx.v1.DeleteFeatureRequest
-	50,  // 125: nnx.v1.NNXService.CreateTask:input_type -> nnx.v1.CreateTaskRequest
-	52,  // 126: nnx.v1.NNXService.UpdateTask:input_type -> nnx.v1.UpdateTaskRequest
-	54,  // 127: nnx.v1.NNXService.DeleteTask:input_type -> nnx.v1.DeleteTaskRequest
-	57,  // 128: nnx.v1.NNXService.CreateTaskGroup:input_type -> nnx.v1.CreateTaskGroupRequest
-	59,  // 129: nnx.v1.NNXService.UpdateTaskGroup:input_type -> nnx.v1.UpdateTaskGroupRequest
-	61,  // 130: nnx.v1.NNXService.DeleteTaskGroup:input_type -> nnx.v1.DeleteTaskGroupRequest
-	63,  // 131: nnx.v1.NNXService.AddDependency:input_type -> nnx.v1.AddDependencyRequest
-	65,  // 132: nnx.v1.NNXService.RemoveDependency:input_type -> nnx.v1.RemoveDependencyRequest
-	67,  // 133: nnx.v1.NNXService.AttachPullRequest:input_type -> nnx.v1.AttachPullRequestRequest
-	69,  // 134: nnx.v1.NNXService.DetachPullRequest:input_type -> nnx.v1.DetachPullRequestRequest
-	71,  // 135: nnx.v1.NNXService.AddDocument:input_type -> nnx.v1.AddDocumentRequest
-	73,  // 136: nnx.v1.NNXService.GetDocument:input_type -> nnx.v1.GetDocumentRequest
-	75,  // 137: nnx.v1.NNXService.UpdateDocument:input_type -> nnx.v1.UpdateDocumentRequest
-	77,  // 138: nnx.v1.NNXService.DeleteDocument:input_type -> nnx.v1.DeleteDocumentRequest
-	79,  // 139: nnx.v1.NNXService.ReadDocumentContent:input_type -> nnx.v1.ReadDocumentContentRequest
-	81,  // 140: nnx.v1.NNXService.SelectLocalFile:input_type -> nnx.v1.SelectLocalFileRequest
-	122, // 141: nnx.v1.NNXService.Sync:input_type -> nnx.v1.SyncRequest
-	125, // 142: nnx.v1.NNXService.GetGitHubSyncStatus:input_type -> nnx.v1.GetGitHubSyncStatusRequest
-	127, // 143: nnx.v1.NNXService.SyncGitHubIfDue:input_type -> nnx.v1.SyncGitHubIfDueRequest
-	131, // 144: nnx.v1.NNXService.GetUpdateStatus:input_type -> nnx.v1.GetUpdateStatusRequest
-	133, // 145: nnx.v1.NNXService.SkipUpdateVersion:input_type -> nnx.v1.SkipUpdateVersionRequest
-	135, // 146: nnx.v1.NNXService.ApplyUpdate:input_type -> nnx.v1.ApplyUpdateRequest
-	137, // 147: nnx.v1.NNXService.Validate:input_type -> nnx.v1.ValidateRequest
-	157, // 148: nnx.v1.NNXService.GetDebugReport:input_type -> nnx.v1.GetDebugReportRequest
-	86,  // 149: nnx.v1.NNXService.GetConfig:input_type -> nnx.v1.GetConfigRequest
-	88,  // 150: nnx.v1.NNXService.GetTaskLabelConfig:input_type -> nnx.v1.GetTaskLabelConfigRequest
-	91,  // 151: nnx.v1.NNXService.UpdateTaskLabelConfig:input_type -> nnx.v1.UpdateTaskLabelConfigRequest
-	93,  // 152: nnx.v1.NNXService.UpdateGitHubSyncConfig:input_type -> nnx.v1.UpdateGitHubSyncConfigRequest
-	95,  // 153: nnx.v1.NNXService.UpdateLanguageConfig:input_type -> nnx.v1.UpdateLanguageConfigRequest
-	97,  // 154: nnx.v1.NNXService.AddGitHubHost:input_type -> nnx.v1.AddGitHubHostRequest
-	99,  // 155: nnx.v1.NNXService.UpdateGitHubHost:input_type -> nnx.v1.UpdateGitHubHostRequest
-	101, // 156: nnx.v1.NNXService.DeleteGitHubHost:input_type -> nnx.v1.DeleteGitHubHostRequest
-	103, // 157: nnx.v1.NNXService.AddGitHubAuthMethod:input_type -> nnx.v1.AddGitHubAuthMethodRequest
-	105, // 158: nnx.v1.NNXService.UpdateGitHubAuthMethod:input_type -> nnx.v1.UpdateGitHubAuthMethodRequest
-	107, // 159: nnx.v1.NNXService.DeleteGitHubAuthMethod:input_type -> nnx.v1.DeleteGitHubAuthMethodRequest
-	109, // 160: nnx.v1.NNXService.ReorderGitHubAuthMethods:input_type -> nnx.v1.ReorderGitHubAuthMethodsRequest
-	111, // 161: nnx.v1.NNXService.ValidateConfig:input_type -> nnx.v1.ValidateConfigRequest
-	114, // 162: nnx.v1.NNXService.GetPromptTemplates:input_type -> nnx.v1.GetPromptTemplatesRequest
-	116, // 163: nnx.v1.NNXService.UpdatePromptTemplates:input_type -> nnx.v1.UpdatePromptTemplatesRequest
-	118, // 164: nnx.v1.NNXService.GetTaskPrompt:input_type -> nnx.v1.GetTaskPromptRequest
-	120, // 165: nnx.v1.NNXService.GetBatchPrompt:input_type -> nnx.v1.GetBatchPromptRequest
-	35,  // 166: nnx.v1.NNXService.GetSnapshot:output_type -> nnx.v1.GetSnapshotResponse
-	37,  // 167: nnx.v1.NNXService.WatchRevision:output_type -> nnx.v1.WatchRevisionResponse
-	39,  // 168: nnx.v1.NNXService.CreateProject:output_type -> nnx.v1.CreateProjectResponse
-	41,  // 169: nnx.v1.NNXService.UpdateProject:output_type -> nnx.v1.UpdateProjectResponse
-	43,  // 170: nnx.v1.NNXService.DeleteProject:output_type -> nnx.v1.DeleteProjectResponse
-	45,  // 171: nnx.v1.NNXService.CreateFeature:output_type -> nnx.v1.CreateFeatureResponse
-	47,  // 172: nnx.v1.NNXService.UpdateFeature:output_type -> nnx.v1.UpdateFeatureResponse
-	49,  // 173: nnx.v1.NNXService.DeleteFeature:output_type -> nnx.v1.DeleteFeatureResponse
-	51,  // 174: nnx.v1.NNXService.CreateTask:output_type -> nnx.v1.CreateTaskResponse
-	53,  // 175: nnx.v1.NNXService.UpdateTask:output_type -> nnx.v1.UpdateTaskResponse
-	55,  // 176: nnx.v1.NNXService.DeleteTask:output_type -> nnx.v1.DeleteTaskResponse
-	58,  // 177: nnx.v1.NNXService.CreateTaskGroup:output_type -> nnx.v1.CreateTaskGroupResponse
-	60,  // 178: nnx.v1.NNXService.UpdateTaskGroup:output_type -> nnx.v1.UpdateTaskGroupResponse
-	62,  // 179: nnx.v1.NNXService.DeleteTaskGroup:output_type -> nnx.v1.DeleteTaskGroupResponse
-	64,  // 180: nnx.v1.NNXService.AddDependency:output_type -> nnx.v1.AddDependencyResponse
-	66,  // 181: nnx.v1.NNXService.RemoveDependency:output_type -> nnx.v1.RemoveDependencyResponse
-	68,  // 182: nnx.v1.NNXService.AttachPullRequest:output_type -> nnx.v1.AttachPullRequestResponse
-	70,  // 183: nnx.v1.NNXService.DetachPullRequest:output_type -> nnx.v1.DetachPullRequestResponse
-	72,  // 184: nnx.v1.NNXService.AddDocument:output_type -> nnx.v1.AddDocumentResponse
-	74,  // 185: nnx.v1.NNXService.GetDocument:output_type -> nnx.v1.GetDocumentResponse
-	76,  // 186: nnx.v1.NNXService.UpdateDocument:output_type -> nnx.v1.UpdateDocumentResponse
-	78,  // 187: nnx.v1.NNXService.DeleteDocument:output_type -> nnx.v1.DeleteDocumentResponse
-	80,  // 188: nnx.v1.NNXService.ReadDocumentContent:output_type -> nnx.v1.ReadDocumentContentResponse
-	82,  // 189: nnx.v1.NNXService.SelectLocalFile:output_type -> nnx.v1.SelectLocalFileResponse
-	123, // 190: nnx.v1.NNXService.Sync:output_type -> nnx.v1.SyncResponse
-	126, // 191: nnx.v1.NNXService.GetGitHubSyncStatus:output_type -> nnx.v1.GetGitHubSyncStatusResponse
-	128, // 192: nnx.v1.NNXService.SyncGitHubIfDue:output_type -> nnx.v1.SyncGitHubIfDueResponse
-	132, // 193: nnx.v1.NNXService.GetUpdateStatus:output_type -> nnx.v1.GetUpdateStatusResponse
-	134, // 194: nnx.v1.NNXService.SkipUpdateVersion:output_type -> nnx.v1.SkipUpdateVersionResponse
-	136, // 195: nnx.v1.NNXService.ApplyUpdate:output_type -> nnx.v1.ApplyUpdateResponse
-	138, // 196: nnx.v1.NNXService.Validate:output_type -> nnx.v1.ValidateResponse
-	158, // 197: nnx.v1.NNXService.GetDebugReport:output_type -> nnx.v1.GetDebugReportResponse
-	87,  // 198: nnx.v1.NNXService.GetConfig:output_type -> nnx.v1.GetConfigResponse
-	90,  // 199: nnx.v1.NNXService.GetTaskLabelConfig:output_type -> nnx.v1.GetTaskLabelConfigResponse
-	92,  // 200: nnx.v1.NNXService.UpdateTaskLabelConfig:output_type -> nnx.v1.UpdateTaskLabelConfigResponse
-	94,  // 201: nnx.v1.NNXService.UpdateGitHubSyncConfig:output_type -> nnx.v1.UpdateGitHubSyncConfigResponse
-	96,  // 202: nnx.v1.NNXService.UpdateLanguageConfig:output_type -> nnx.v1.UpdateLanguageConfigResponse
-	98,  // 203: nnx.v1.NNXService.AddGitHubHost:output_type -> nnx.v1.AddGitHubHostResponse
-	100, // 204: nnx.v1.NNXService.UpdateGitHubHost:output_type -> nnx.v1.UpdateGitHubHostResponse
-	102, // 205: nnx.v1.NNXService.DeleteGitHubHost:output_type -> nnx.v1.DeleteGitHubHostResponse
-	104, // 206: nnx.v1.NNXService.AddGitHubAuthMethod:output_type -> nnx.v1.AddGitHubAuthMethodResponse
-	106, // 207: nnx.v1.NNXService.UpdateGitHubAuthMethod:output_type -> nnx.v1.UpdateGitHubAuthMethodResponse
-	108, // 208: nnx.v1.NNXService.DeleteGitHubAuthMethod:output_type -> nnx.v1.DeleteGitHubAuthMethodResponse
-	110, // 209: nnx.v1.NNXService.ReorderGitHubAuthMethods:output_type -> nnx.v1.ReorderGitHubAuthMethodsResponse
-	112, // 210: nnx.v1.NNXService.ValidateConfig:output_type -> nnx.v1.ValidateConfigResponse
-	115, // 211: nnx.v1.NNXService.GetPromptTemplates:output_type -> nnx.v1.GetPromptTemplatesResponse
-	117, // 212: nnx.v1.NNXService.UpdatePromptTemplates:output_type -> nnx.v1.UpdatePromptTemplatesResponse
-	119, // 213: nnx.v1.NNXService.GetTaskPrompt:output_type -> nnx.v1.GetTaskPromptResponse
-	121, // 214: nnx.v1.NNXService.GetBatchPrompt:output_type -> nnx.v1.GetBatchPromptResponse
-	166, // [166:215] is the sub-list for method output_type
-	117, // [117:166] is the sub-list for method input_type
-	117, // [117:117] is the sub-list for extension type_name
-	117, // [117:117] is the sub-list for extension extendee
-	0,   // [0:117] is the sub-list for field type_name
+	19,  // 39: nnx.v1.MoveProjectResponse.project:type_name -> nnx.v1.Project
+	20,  // 40: nnx.v1.CreateFeatureResponse.feature:type_name -> nnx.v1.Feature
+	0,   // 41: nnx.v1.UpdateFeatureRequest.status:type_name -> nnx.v1.FeatureStatus
+	22,  // 42: nnx.v1.UpdateFeatureRequest.prompt_overrides:type_name -> nnx.v1.PromptTemplateOverridesUpdate
+	26,  // 43: nnx.v1.UpdateFeatureRequest.task_label_overrides:type_name -> nnx.v1.TaskLabelOverridesUpdate
+	20,  // 44: nnx.v1.UpdateFeatureResponse.feature:type_name -> nnx.v1.Feature
+	20,  // 45: nnx.v1.MoveFeatureResponse.feature:type_name -> nnx.v1.Feature
+	1,   // 46: nnx.v1.CreateTaskRequest.kind:type_name -> nnx.v1.TaskKind
+	29,  // 47: nnx.v1.CreateTaskResponse.task:type_name -> nnx.v1.Task
+	2,   // 48: nnx.v1.UpdateTaskRequest.status:type_name -> nnx.v1.TaskStatus
+	1,   // 49: nnx.v1.UpdateTaskRequest.kind:type_name -> nnx.v1.TaskKind
+	29,  // 50: nnx.v1.UpdateTaskResponse.task:type_name -> nnx.v1.Task
+	60,  // 51: nnx.v1.CreateTaskGroupResponse.task_group:type_name -> nnx.v1.TaskGroup
+	60,  // 52: nnx.v1.UpdateTaskGroupResponse.task_group:type_name -> nnx.v1.TaskGroup
+	30,  // 53: nnx.v1.AddDependencyResponse.dependency:type_name -> nnx.v1.Dependency
+	31,  // 54: nnx.v1.AttachPullRequestResponse.pull_request:type_name -> nnx.v1.PullRequest
+	32,  // 55: nnx.v1.AddDocumentResponse.document:type_name -> nnx.v1.Document
+	32,  // 56: nnx.v1.GetDocumentResponse.document:type_name -> nnx.v1.Document
+	32,  // 57: nnx.v1.UpdateDocumentResponse.document:type_name -> nnx.v1.Document
+	13,  // 58: nnx.v1.GitHubAuthMethod.type:type_name -> nnx.v1.GithubAuthMethodType
+	87,  // 59: nnx.v1.GitHubConfig.hosts:type_name -> nnx.v1.GitHubHost
+	88,  // 60: nnx.v1.GitHubConfig.auth_methods:type_name -> nnx.v1.GitHubAuthMethod
+	24,  // 61: nnx.v1.GitHubConfig.task_label_overrides:type_name -> nnx.v1.TaskLabelOverrides
+	28,  // 62: nnx.v1.GitHubConfig.built_in_task_label_appearances:type_name -> nnx.v1.TaskLabelAppearances
+	89,  // 63: nnx.v1.GetConfigResponse.config:type_name -> nnx.v1.GitHubConfig
+	24,  // 64: nnx.v1.TaskLabelConfig.overrides:type_name -> nnx.v1.TaskLabelOverrides
+	28,  // 65: nnx.v1.TaskLabelConfig.built_in:type_name -> nnx.v1.TaskLabelAppearances
+	93,  // 66: nnx.v1.GetTaskLabelConfigResponse.config:type_name -> nnx.v1.TaskLabelConfig
+	26,  // 67: nnx.v1.UpdateTaskLabelConfigRequest.overrides:type_name -> nnx.v1.TaskLabelOverridesUpdate
+	93,  // 68: nnx.v1.UpdateTaskLabelConfigResponse.config:type_name -> nnx.v1.TaskLabelConfig
+	89,  // 69: nnx.v1.UpdateGitHubSyncConfigResponse.config:type_name -> nnx.v1.GitHubConfig
+	89,  // 70: nnx.v1.UpdateLanguageConfigResponse.config:type_name -> nnx.v1.GitHubConfig
+	87,  // 71: nnx.v1.AddGitHubHostResponse.host:type_name -> nnx.v1.GitHubHost
+	87,  // 72: nnx.v1.UpdateGitHubHostResponse.host:type_name -> nnx.v1.GitHubHost
+	13,  // 73: nnx.v1.AddGitHubAuthMethodRequest.type:type_name -> nnx.v1.GithubAuthMethodType
+	88,  // 74: nnx.v1.AddGitHubAuthMethodResponse.auth_method:type_name -> nnx.v1.GitHubAuthMethod
+	13,  // 75: nnx.v1.UpdateGitHubAuthMethodRequest.type:type_name -> nnx.v1.GithubAuthMethodType
+	88,  // 76: nnx.v1.UpdateGitHubAuthMethodResponse.auth_method:type_name -> nnx.v1.GitHubAuthMethod
+	88,  // 77: nnx.v1.ReorderGitHubAuthMethodsResponse.auth_methods:type_name -> nnx.v1.GitHubAuthMethod
+	117, // 78: nnx.v1.GetPromptTemplatesResponse.templates:type_name -> nnx.v1.PromptTemplates
+	117, // 79: nnx.v1.GetPromptTemplatesResponse.built_in:type_name -> nnx.v1.PromptTemplates
+	117, // 80: nnx.v1.UpdatePromptTemplatesResponse.templates:type_name -> nnx.v1.PromptTemplates
+	14,  // 81: nnx.v1.GetTaskPromptRequest.kind:type_name -> nnx.v1.TaskPromptKind
+	14,  // 82: nnx.v1.GetTaskPromptResponse.kind:type_name -> nnx.v1.TaskPromptKind
+	14,  // 83: nnx.v1.GetBatchPromptRequest.kind:type_name -> nnx.v1.TaskPromptKind
+	14,  // 84: nnx.v1.GetBatchPromptResponse.kind:type_name -> nnx.v1.TaskPromptKind
+	128, // 85: nnx.v1.GetGitHubSyncStatusResponse.status:type_name -> nnx.v1.GitHubSyncStatus
+	128, // 86: nnx.v1.SyncGitHubIfDueResponse.status:type_name -> nnx.v1.GitHubSyncStatus
+	16,  // 87: nnx.v1.UpdateStatus.disabled_reason:type_name -> nnx.v1.UpdateDisabledReason
+	133, // 88: nnx.v1.UpdateStatus.releases:type_name -> nnx.v1.UpdateRelease
+	134, // 89: nnx.v1.GetUpdateStatusResponse.status:type_name -> nnx.v1.UpdateStatus
+	134, // 90: nnx.v1.SkipUpdateVersionResponse.status:type_name -> nnx.v1.UpdateStatus
+	15,  // 91: nnx.v1.DebugProblem.code:type_name -> nnx.v1.DebugProblemCode
+	147, // 92: nnx.v1.DebugPaths.environment_variables:type_name -> nnx.v1.DebugEnvironmentVariable
+	149, // 93: nnx.v1.DebugConfig.hosts:type_name -> nnx.v1.DebugConfigHost
+	150, // 94: nnx.v1.DebugConfig.auth_methods:type_name -> nnx.v1.DebugConfigAuthMethod
+	152, // 95: nnx.v1.DebugStorage.database_file:type_name -> nnx.v1.DebugDatabaseFile
+	154, // 96: nnx.v1.DebugData.feature_statuses:type_name -> nnx.v1.DebugCount
+	154, // 97: nnx.v1.DebugData.task_display_states:type_name -> nnx.v1.DebugCount
+	154, // 98: nnx.v1.DebugData.pull_request_display_states:type_name -> nnx.v1.DebugCount
+	154, // 99: nnx.v1.DebugData.pull_request_hosts:type_name -> nnx.v1.DebugCount
+	154, // 100: nnx.v1.DebugData.document_kinds:type_name -> nnx.v1.DebugCount
+	154, // 101: nnx.v1.DebugData.project_states:type_name -> nnx.v1.DebugCount
+	128, // 102: nnx.v1.DebugGitHubSync.status:type_name -> nnx.v1.GitHubSyncStatus
+	156, // 103: nnx.v1.DebugGitHubSync.host_failures:type_name -> nnx.v1.DebugSyncFailure
+	156, // 104: nnx.v1.DebugGitHubSync.repository_failures:type_name -> nnx.v1.DebugSyncFailure
+	157, // 105: nnx.v1.DebugGitHubSync.error_groups:type_name -> nnx.v1.DebugErrorGroup
+	158, // 106: nnx.v1.DebugGitHubSync.auth_cache:type_name -> nnx.v1.DebugAuthCacheEntry
+	143, // 107: nnx.v1.DebugReport.problems:type_name -> nnx.v1.DebugProblem
+	144, // 108: nnx.v1.DebugReport.build:type_name -> nnx.v1.DebugBuild
+	145, // 109: nnx.v1.DebugReport.runtime:type_name -> nnx.v1.DebugRuntime
+	148, // 110: nnx.v1.DebugReport.paths:type_name -> nnx.v1.DebugPaths
+	146, // 111: nnx.v1.DebugReport.daemon:type_name -> nnx.v1.DebugDaemon
+	151, // 112: nnx.v1.DebugReport.config:type_name -> nnx.v1.DebugConfig
+	153, // 113: nnx.v1.DebugReport.storage:type_name -> nnx.v1.DebugStorage
+	155, // 114: nnx.v1.DebugReport.records:type_name -> nnx.v1.DebugData
+	159, // 115: nnx.v1.DebugReport.github_sync:type_name -> nnx.v1.DebugGitHubSync
+	160, // 116: nnx.v1.GetDebugReportResponse.report:type_name -> nnx.v1.DebugReport
+	23,  // 117: nnx.v1.TaskLabelOverrides.ValuesEntry.value:type_name -> nnx.v1.TaskLabelOverride
+	25,  // 118: nnx.v1.TaskLabelOverridesUpdate.ValuesEntry.value:type_name -> nnx.v1.TaskLabelOverrideUpdate
+	34,  // 119: nnx.v1.NNXService.GetSnapshot:input_type -> nnx.v1.GetSnapshotRequest
+	36,  // 120: nnx.v1.NNXService.WatchRevision:input_type -> nnx.v1.WatchRevisionRequest
+	38,  // 121: nnx.v1.NNXService.CreateProject:input_type -> nnx.v1.CreateProjectRequest
+	40,  // 122: nnx.v1.NNXService.UpdateProject:input_type -> nnx.v1.UpdateProjectRequest
+	42,  // 123: nnx.v1.NNXService.DeleteProject:input_type -> nnx.v1.DeleteProjectRequest
+	44,  // 124: nnx.v1.NNXService.MoveProject:input_type -> nnx.v1.MoveProjectRequest
+	46,  // 125: nnx.v1.NNXService.CreateFeature:input_type -> nnx.v1.CreateFeatureRequest
+	48,  // 126: nnx.v1.NNXService.UpdateFeature:input_type -> nnx.v1.UpdateFeatureRequest
+	50,  // 127: nnx.v1.NNXService.DeleteFeature:input_type -> nnx.v1.DeleteFeatureRequest
+	52,  // 128: nnx.v1.NNXService.MoveFeature:input_type -> nnx.v1.MoveFeatureRequest
+	54,  // 129: nnx.v1.NNXService.CreateTask:input_type -> nnx.v1.CreateTaskRequest
+	56,  // 130: nnx.v1.NNXService.UpdateTask:input_type -> nnx.v1.UpdateTaskRequest
+	58,  // 131: nnx.v1.NNXService.DeleteTask:input_type -> nnx.v1.DeleteTaskRequest
+	61,  // 132: nnx.v1.NNXService.CreateTaskGroup:input_type -> nnx.v1.CreateTaskGroupRequest
+	63,  // 133: nnx.v1.NNXService.UpdateTaskGroup:input_type -> nnx.v1.UpdateTaskGroupRequest
+	65,  // 134: nnx.v1.NNXService.DeleteTaskGroup:input_type -> nnx.v1.DeleteTaskGroupRequest
+	67,  // 135: nnx.v1.NNXService.AddDependency:input_type -> nnx.v1.AddDependencyRequest
+	69,  // 136: nnx.v1.NNXService.RemoveDependency:input_type -> nnx.v1.RemoveDependencyRequest
+	71,  // 137: nnx.v1.NNXService.AttachPullRequest:input_type -> nnx.v1.AttachPullRequestRequest
+	73,  // 138: nnx.v1.NNXService.DetachPullRequest:input_type -> nnx.v1.DetachPullRequestRequest
+	75,  // 139: nnx.v1.NNXService.AddDocument:input_type -> nnx.v1.AddDocumentRequest
+	77,  // 140: nnx.v1.NNXService.GetDocument:input_type -> nnx.v1.GetDocumentRequest
+	79,  // 141: nnx.v1.NNXService.UpdateDocument:input_type -> nnx.v1.UpdateDocumentRequest
+	81,  // 142: nnx.v1.NNXService.DeleteDocument:input_type -> nnx.v1.DeleteDocumentRequest
+	83,  // 143: nnx.v1.NNXService.ReadDocumentContent:input_type -> nnx.v1.ReadDocumentContentRequest
+	85,  // 144: nnx.v1.NNXService.SelectLocalFile:input_type -> nnx.v1.SelectLocalFileRequest
+	126, // 145: nnx.v1.NNXService.Sync:input_type -> nnx.v1.SyncRequest
+	129, // 146: nnx.v1.NNXService.GetGitHubSyncStatus:input_type -> nnx.v1.GetGitHubSyncStatusRequest
+	131, // 147: nnx.v1.NNXService.SyncGitHubIfDue:input_type -> nnx.v1.SyncGitHubIfDueRequest
+	135, // 148: nnx.v1.NNXService.GetUpdateStatus:input_type -> nnx.v1.GetUpdateStatusRequest
+	137, // 149: nnx.v1.NNXService.SkipUpdateVersion:input_type -> nnx.v1.SkipUpdateVersionRequest
+	139, // 150: nnx.v1.NNXService.ApplyUpdate:input_type -> nnx.v1.ApplyUpdateRequest
+	141, // 151: nnx.v1.NNXService.Validate:input_type -> nnx.v1.ValidateRequest
+	161, // 152: nnx.v1.NNXService.GetDebugReport:input_type -> nnx.v1.GetDebugReportRequest
+	90,  // 153: nnx.v1.NNXService.GetConfig:input_type -> nnx.v1.GetConfigRequest
+	92,  // 154: nnx.v1.NNXService.GetTaskLabelConfig:input_type -> nnx.v1.GetTaskLabelConfigRequest
+	95,  // 155: nnx.v1.NNXService.UpdateTaskLabelConfig:input_type -> nnx.v1.UpdateTaskLabelConfigRequest
+	97,  // 156: nnx.v1.NNXService.UpdateGitHubSyncConfig:input_type -> nnx.v1.UpdateGitHubSyncConfigRequest
+	99,  // 157: nnx.v1.NNXService.UpdateLanguageConfig:input_type -> nnx.v1.UpdateLanguageConfigRequest
+	101, // 158: nnx.v1.NNXService.AddGitHubHost:input_type -> nnx.v1.AddGitHubHostRequest
+	103, // 159: nnx.v1.NNXService.UpdateGitHubHost:input_type -> nnx.v1.UpdateGitHubHostRequest
+	105, // 160: nnx.v1.NNXService.DeleteGitHubHost:input_type -> nnx.v1.DeleteGitHubHostRequest
+	107, // 161: nnx.v1.NNXService.AddGitHubAuthMethod:input_type -> nnx.v1.AddGitHubAuthMethodRequest
+	109, // 162: nnx.v1.NNXService.UpdateGitHubAuthMethod:input_type -> nnx.v1.UpdateGitHubAuthMethodRequest
+	111, // 163: nnx.v1.NNXService.DeleteGitHubAuthMethod:input_type -> nnx.v1.DeleteGitHubAuthMethodRequest
+	113, // 164: nnx.v1.NNXService.ReorderGitHubAuthMethods:input_type -> nnx.v1.ReorderGitHubAuthMethodsRequest
+	115, // 165: nnx.v1.NNXService.ValidateConfig:input_type -> nnx.v1.ValidateConfigRequest
+	118, // 166: nnx.v1.NNXService.GetPromptTemplates:input_type -> nnx.v1.GetPromptTemplatesRequest
+	120, // 167: nnx.v1.NNXService.UpdatePromptTemplates:input_type -> nnx.v1.UpdatePromptTemplatesRequest
+	122, // 168: nnx.v1.NNXService.GetTaskPrompt:input_type -> nnx.v1.GetTaskPromptRequest
+	124, // 169: nnx.v1.NNXService.GetBatchPrompt:input_type -> nnx.v1.GetBatchPromptRequest
+	35,  // 170: nnx.v1.NNXService.GetSnapshot:output_type -> nnx.v1.GetSnapshotResponse
+	37,  // 171: nnx.v1.NNXService.WatchRevision:output_type -> nnx.v1.WatchRevisionResponse
+	39,  // 172: nnx.v1.NNXService.CreateProject:output_type -> nnx.v1.CreateProjectResponse
+	41,  // 173: nnx.v1.NNXService.UpdateProject:output_type -> nnx.v1.UpdateProjectResponse
+	43,  // 174: nnx.v1.NNXService.DeleteProject:output_type -> nnx.v1.DeleteProjectResponse
+	45,  // 175: nnx.v1.NNXService.MoveProject:output_type -> nnx.v1.MoveProjectResponse
+	47,  // 176: nnx.v1.NNXService.CreateFeature:output_type -> nnx.v1.CreateFeatureResponse
+	49,  // 177: nnx.v1.NNXService.UpdateFeature:output_type -> nnx.v1.UpdateFeatureResponse
+	51,  // 178: nnx.v1.NNXService.DeleteFeature:output_type -> nnx.v1.DeleteFeatureResponse
+	53,  // 179: nnx.v1.NNXService.MoveFeature:output_type -> nnx.v1.MoveFeatureResponse
+	55,  // 180: nnx.v1.NNXService.CreateTask:output_type -> nnx.v1.CreateTaskResponse
+	57,  // 181: nnx.v1.NNXService.UpdateTask:output_type -> nnx.v1.UpdateTaskResponse
+	59,  // 182: nnx.v1.NNXService.DeleteTask:output_type -> nnx.v1.DeleteTaskResponse
+	62,  // 183: nnx.v1.NNXService.CreateTaskGroup:output_type -> nnx.v1.CreateTaskGroupResponse
+	64,  // 184: nnx.v1.NNXService.UpdateTaskGroup:output_type -> nnx.v1.UpdateTaskGroupResponse
+	66,  // 185: nnx.v1.NNXService.DeleteTaskGroup:output_type -> nnx.v1.DeleteTaskGroupResponse
+	68,  // 186: nnx.v1.NNXService.AddDependency:output_type -> nnx.v1.AddDependencyResponse
+	70,  // 187: nnx.v1.NNXService.RemoveDependency:output_type -> nnx.v1.RemoveDependencyResponse
+	72,  // 188: nnx.v1.NNXService.AttachPullRequest:output_type -> nnx.v1.AttachPullRequestResponse
+	74,  // 189: nnx.v1.NNXService.DetachPullRequest:output_type -> nnx.v1.DetachPullRequestResponse
+	76,  // 190: nnx.v1.NNXService.AddDocument:output_type -> nnx.v1.AddDocumentResponse
+	78,  // 191: nnx.v1.NNXService.GetDocument:output_type -> nnx.v1.GetDocumentResponse
+	80,  // 192: nnx.v1.NNXService.UpdateDocument:output_type -> nnx.v1.UpdateDocumentResponse
+	82,  // 193: nnx.v1.NNXService.DeleteDocument:output_type -> nnx.v1.DeleteDocumentResponse
+	84,  // 194: nnx.v1.NNXService.ReadDocumentContent:output_type -> nnx.v1.ReadDocumentContentResponse
+	86,  // 195: nnx.v1.NNXService.SelectLocalFile:output_type -> nnx.v1.SelectLocalFileResponse
+	127, // 196: nnx.v1.NNXService.Sync:output_type -> nnx.v1.SyncResponse
+	130, // 197: nnx.v1.NNXService.GetGitHubSyncStatus:output_type -> nnx.v1.GetGitHubSyncStatusResponse
+	132, // 198: nnx.v1.NNXService.SyncGitHubIfDue:output_type -> nnx.v1.SyncGitHubIfDueResponse
+	136, // 199: nnx.v1.NNXService.GetUpdateStatus:output_type -> nnx.v1.GetUpdateStatusResponse
+	138, // 200: nnx.v1.NNXService.SkipUpdateVersion:output_type -> nnx.v1.SkipUpdateVersionResponse
+	140, // 201: nnx.v1.NNXService.ApplyUpdate:output_type -> nnx.v1.ApplyUpdateResponse
+	142, // 202: nnx.v1.NNXService.Validate:output_type -> nnx.v1.ValidateResponse
+	162, // 203: nnx.v1.NNXService.GetDebugReport:output_type -> nnx.v1.GetDebugReportResponse
+	91,  // 204: nnx.v1.NNXService.GetConfig:output_type -> nnx.v1.GetConfigResponse
+	94,  // 205: nnx.v1.NNXService.GetTaskLabelConfig:output_type -> nnx.v1.GetTaskLabelConfigResponse
+	96,  // 206: nnx.v1.NNXService.UpdateTaskLabelConfig:output_type -> nnx.v1.UpdateTaskLabelConfigResponse
+	98,  // 207: nnx.v1.NNXService.UpdateGitHubSyncConfig:output_type -> nnx.v1.UpdateGitHubSyncConfigResponse
+	100, // 208: nnx.v1.NNXService.UpdateLanguageConfig:output_type -> nnx.v1.UpdateLanguageConfigResponse
+	102, // 209: nnx.v1.NNXService.AddGitHubHost:output_type -> nnx.v1.AddGitHubHostResponse
+	104, // 210: nnx.v1.NNXService.UpdateGitHubHost:output_type -> nnx.v1.UpdateGitHubHostResponse
+	106, // 211: nnx.v1.NNXService.DeleteGitHubHost:output_type -> nnx.v1.DeleteGitHubHostResponse
+	108, // 212: nnx.v1.NNXService.AddGitHubAuthMethod:output_type -> nnx.v1.AddGitHubAuthMethodResponse
+	110, // 213: nnx.v1.NNXService.UpdateGitHubAuthMethod:output_type -> nnx.v1.UpdateGitHubAuthMethodResponse
+	112, // 214: nnx.v1.NNXService.DeleteGitHubAuthMethod:output_type -> nnx.v1.DeleteGitHubAuthMethodResponse
+	114, // 215: nnx.v1.NNXService.ReorderGitHubAuthMethods:output_type -> nnx.v1.ReorderGitHubAuthMethodsResponse
+	116, // 216: nnx.v1.NNXService.ValidateConfig:output_type -> nnx.v1.ValidateConfigResponse
+	119, // 217: nnx.v1.NNXService.GetPromptTemplates:output_type -> nnx.v1.GetPromptTemplatesResponse
+	121, // 218: nnx.v1.NNXService.UpdatePromptTemplates:output_type -> nnx.v1.UpdatePromptTemplatesResponse
+	123, // 219: nnx.v1.NNXService.GetTaskPrompt:output_type -> nnx.v1.GetTaskPromptResponse
+	125, // 220: nnx.v1.NNXService.GetBatchPrompt:output_type -> nnx.v1.GetBatchPromptResponse
+	170, // [170:221] is the sub-list for method output_type
+	119, // [119:170] is the sub-list for method input_type
+	119, // [119:119] is the sub-list for extension type_name
+	119, // [119:119] is the sub-list for extension extendee
+	0,   // [0:119] is the sub-list for field type_name
 }
 
 func init() { file_nnx_v1_nnx_proto_init() }
@@ -12148,31 +12465,39 @@ func file_nnx_v1_nnx_proto_init() {
 	file_nnx_v1_nnx_proto_msgTypes[5].OneofWrappers = []any{}
 	file_nnx_v1_nnx_proto_msgTypes[8].OneofWrappers = []any{}
 	file_nnx_v1_nnx_proto_msgTypes[23].OneofWrappers = []any{}
-	file_nnx_v1_nnx_proto_msgTypes[29].OneofWrappers = []any{}
-	file_nnx_v1_nnx_proto_msgTypes[35].OneofWrappers = []any{}
-	file_nnx_v1_nnx_proto_msgTypes[42].OneofWrappers = []any{}
-	file_nnx_v1_nnx_proto_msgTypes[54].OneofWrappers = []any{
+	file_nnx_v1_nnx_proto_msgTypes[27].OneofWrappers = []any{
+		(*MoveProjectRequest_BeforeId)(nil),
+		(*MoveProjectRequest_AfterId)(nil),
+	}
+	file_nnx_v1_nnx_proto_msgTypes[31].OneofWrappers = []any{}
+	file_nnx_v1_nnx_proto_msgTypes[35].OneofWrappers = []any{
+		(*MoveFeatureRequest_BeforeId)(nil),
+		(*MoveFeatureRequest_AfterId)(nil),
+	}
+	file_nnx_v1_nnx_proto_msgTypes[39].OneofWrappers = []any{}
+	file_nnx_v1_nnx_proto_msgTypes[46].OneofWrappers = []any{}
+	file_nnx_v1_nnx_proto_msgTypes[58].OneofWrappers = []any{
 		(*AddDocumentRequest_Url)(nil),
 		(*AddDocumentRequest_LocalFile)(nil),
 		(*AddDocumentRequest_Markdown)(nil),
 	}
-	file_nnx_v1_nnx_proto_msgTypes[58].OneofWrappers = []any{
+	file_nnx_v1_nnx_proto_msgTypes[62].OneofWrappers = []any{
 		(*UpdateDocumentRequest_Url)(nil),
 		(*UpdateDocumentRequest_LocalFile)(nil),
 		(*UpdateDocumentRequest_Markdown)(nil),
 	}
-	file_nnx_v1_nnx_proto_msgTypes[82].OneofWrappers = []any{}
 	file_nnx_v1_nnx_proto_msgTypes[86].OneofWrappers = []any{}
-	file_nnx_v1_nnx_proto_msgTypes[88].OneofWrappers = []any{}
-	file_nnx_v1_nnx_proto_msgTypes[107].OneofWrappers = []any{}
-	file_nnx_v1_nnx_proto_msgTypes[113].OneofWrappers = []any{}
+	file_nnx_v1_nnx_proto_msgTypes[90].OneofWrappers = []any{}
+	file_nnx_v1_nnx_proto_msgTypes[92].OneofWrappers = []any{}
+	file_nnx_v1_nnx_proto_msgTypes[111].OneofWrappers = []any{}
+	file_nnx_v1_nnx_proto_msgTypes[117].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_nnx_v1_nnx_proto_rawDesc), len(file_nnx_v1_nnx_proto_rawDesc)),
 			NumEnums:      17,
-			NumMessages:   144,
+			NumMessages:   148,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -43,6 +43,14 @@ func (repositoryStub) DeleteFeature(context.Context, string, bool) error {
 	return errors.New("unexpected DeleteFeature call")
 }
 
+func (repositoryStub) MoveProject(context.Context, string, string, bool) (domain.Project, error) {
+	return domain.Project{}, errors.New("unexpected MoveProject call")
+}
+
+func (repositoryStub) MoveFeature(context.Context, string, string, bool) (domain.Feature, error) {
+	return domain.Feature{}, errors.New("unexpected MoveFeature call")
+}
+
 func (repositoryStub) CreateTaskGroup(context.Context, string, string) (domain.TaskGroup, error) {
 	return domain.TaskGroup{}, errors.New("unexpected CreateTaskGroup call")
 }

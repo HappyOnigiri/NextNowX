@@ -42,6 +42,7 @@ nnx f F-1
 * [nnx feature create](nnx_feature_create.md)	 - Create a feature in a project
 * [nnx feature delete](nnx_feature_delete.md)	 - Delete a feature and optionally its contained data
 * [nnx feature label](nnx_feature_label.md)	 - Manage feature task label overrides
+* [nnx feature move](nnx_feature_move.md)	 - Move a feature before or after another feature in the same project
 * [nnx feature prompt](nnx_feature_prompt.md)	 - Manage prompt template overrides
 * [nnx feature unarchive](nnx_feature_unarchive.md)	 - Unarchive a feature by ID
 * [nnx feature update](nnx_feature_update.md)	 - Update a feature by ID

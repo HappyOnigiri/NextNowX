@@ -40,6 +40,7 @@ func (s *state) featureCommand() *cobra.Command {
 		s.featureLabelCommand(),
 		s.featureArchiveCommand(true),
 		s.featureArchiveCommand(false),
+		s.featureMoveCommand(),
 		s.featureDeleteCommand(),
 	)
 	return command
@@ -124,6 +125,31 @@ func (s *state) featureArchiveCommand(archived bool) *cobra.Command {
 			return s.write(value, renderMessage("%s feature %s (%s).", action, value.ID, value.Title))
 		},
 	}
+}
+
+func (s *state) featureMoveCommand() *cobra.Command {
+	var before, after string
+	command := &cobra.Command{
+		Use:   "move FEATURE_ID (--before FEATURE_ID | --after FEATURE_ID)",
+		Short: "Move a feature before or after another feature in the same project",
+		Long: "Move a feature before or after another feature in the same project.\n\n" +
+			"The order is shared with the WebUI sidebar and decides the order of nnx feature.\n" +
+			"Archived features and features in archived projects cannot be moved.",
+		Example: "nnx feature move F-3 --before F-1\nnnx feature move F-3 --after F-2",
+		Args:    cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			value, err := s.service.MoveFeature(cmd.Context(), args[0], domain.Position{Before: before, After: after})
+			if err != nil {
+				return err
+			}
+			return s.write(value, renderMessage("Moved feature %s (%s).", value.ID, value.Title))
+		},
+	}
+	command.Flags().StringVar(&before, "before", "", "feature ID to place the feature before")
+	command.Flags().StringVar(&after, "after", "", "feature ID to place the feature after")
+	command.MarkFlagsMutuallyExclusive("before", "after")
+	command.MarkFlagsOneRequired("before", "after")
+	return command
 }
 
 func (s *state) featureDeleteCommand() *cobra.Command {
