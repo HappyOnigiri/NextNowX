@@ -6,6 +6,7 @@ import {
   TaskBlockLabel,
   TaskDisplayState,
 } from "../src/gen/nnx/v1/nnx_pb";
+import { GraphSearchHighlightContext } from "../src/views/graphSearch";
 import {
   TaskGroupNode,
   TaskNode,
@@ -13,6 +14,47 @@ import {
 } from "../src/views/TaskNode";
 
 describe("TaskNode", () => {
+  it.each([
+    ["card", false, ".task-node"],
+    ["group row", true, ".graph-group-row"],
+  ])("marks a search match on a %s", (_kind, compact, selector) => {
+    const props = {
+      id: "T-1",
+      data: {
+        title: "Ship API",
+        compact,
+        color: "",
+        assignee: "",
+        state: TaskDisplayState.NOT_STARTED,
+        blockLabels: [],
+        documents: [],
+      },
+    } as unknown as NodeProps<TaskFlowNode>;
+    const node = (matchedIds: string[], currentId?: string) => (
+      <ReactFlowProvider>
+        <GraphSearchHighlightContext.Provider
+          value={{ matchedIds: new Set(matchedIds), currentId }}
+        >
+          <TaskNode {...props} />
+        </GraphSearchHighlightContext.Provider>
+      </ReactFlowProvider>
+    );
+    const { container, rerender, unmount } = render(node(["T-2"], "T-2"));
+    const element = container.querySelector(selector);
+    expect(element).not.toHaveClass("is-search-match");
+    expect(screen.queryByText("Search match")).not.toBeInTheDocument();
+
+    rerender(node(["T-1", "T-2"], "T-2"));
+    expect(element).toHaveClass("is-search-match");
+    expect(element).not.toHaveClass("is-search-current");
+    expect(screen.getByText("Search match")).toBeInTheDocument();
+
+    rerender(node(["T-1", "T-2"], "T-1"));
+    expect(element).toHaveClass("is-search-match", "is-search-current");
+    expect(screen.getByText("Current search match")).toBeInTheDocument();
+    unmount();
+  });
+
   it("renders group ports for display-only dependencies", () => {
     const { container } = render(
       <ReactFlowProvider>

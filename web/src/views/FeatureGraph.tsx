@@ -18,7 +18,7 @@ import {
   type ReactFlowInstance,
 } from "@xyflow/react";
 import type { TFunction } from "i18next";
-import { EyeOff, Plus, RotateCcw, SearchX, TriangleAlert } from "lucide-react";
+import { EyeOff, Plus, RotateCcw, TriangleAlert } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { mutations } from "../api";
@@ -30,12 +30,7 @@ import type {
   TaskLabelAppearances,
 } from "../gen/nnx/v1/nnx_pb";
 import { useDomainMutation } from "../hooks";
-import {
-  maxGraphZoom,
-  minGraphZoom,
-  readGraphZoom,
-  writeGraphZoom,
-} from "../i18n/settings";
+import { maxGraphZoom, minGraphZoom } from "../i18n/settings";
 import { holdRefresh } from "../refresh-gate";
 import { ConfirmationDialog } from "./ConfirmationDialog";
 import { DependencyEdge } from "./DependencyEdge";
@@ -46,6 +41,12 @@ import {
   type DependencyFlowEdge,
   type PendingDependency,
 } from "./dependencyGraph";
+import {
+  emptyGraphSearchHighlight,
+  GraphSearchHighlightContext,
+  type GraphSearchHighlight,
+  type GraphSearchTarget,
+} from "./graphSearch";
 import {
   GraphTaskGroupMeasurements,
   GraphTaskGroups,
@@ -65,6 +66,7 @@ import {
   type TaskNodeDocument,
 } from "./TaskNode";
 import { useGraphLayout } from "./useGraphLayout";
+import { useGraphViewport } from "./useGraphViewport";
 import {
   emptyHiddenDependencies,
   type HiddenDependencies,
@@ -484,39 +486,6 @@ function useGraphAriaLabels(t: TFunction): Partial<AriaLabelConfig> {
   );
 }
 
-function useCenterOnNodes(
-  nodes: GraphFlowNode[],
-  flow: ReactFlowInstance<GraphFlowNode, DependencyFlowEdge> | undefined,
-  graphZoom: React.RefObject<number>,
-) {
-  // 中央寄せはユーザーのパン位置を奪うので、表示するタスクの集合が変わった
-  // ときや、概要の行と個別カードを切り替えたときに行う。
-  const centeredKey = useRef<string>(undefined);
-  useEffect(() => {
-    if (!nodes.length || !flow) return;
-    // キーはレイアウト済みのノードから作る。tasks から作ると座標が入る前に
-    // 走り、古い座標で寄せてしまう。
-    const key = nodes
-      .map(({ id, type, data }) =>
-        type === "task" && data.compact ? `${id}:row` : id,
-      )
-      .join("\n");
-    if (key === centeredKey.current) return;
-    centeredKey.current = key;
-    const bounds = flow.getNodesBounds(nodes);
-    void flow.setCenter(
-      bounds.x + bounds.width / 2,
-      bounds.y + bounds.height / 2,
-      {
-        zoom: graphZoom.current,
-        duration: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-          ? 0
-          : 260,
-      },
-    );
-  }, [nodes, flow, graphZoom]);
-}
-
 interface FeatureGraphProps {
   tasks: Task[];
   dependencies: Dependency[];
@@ -526,7 +495,8 @@ interface FeatureGraphProps {
   documentsByTask: Map<string, TaskNodeDocument[]>;
   hiddenDependencies?: Map<string, HiddenDependencies>;
   hiddenTaskCount?: number;
-  searching?: boolean;
+  searchHighlight?: GraphSearchHighlight;
+  searchTarget?: GraphSearchTarget | undefined;
   onEditTask: (taskId: string) => void;
   onPreviewDocument: (document: TaskNodeDocument) => void;
   onAddDocument?: (taskId: string, trigger: HTMLButtonElement) => void;
@@ -544,7 +514,8 @@ export function FeatureGraph({
   documentsByTask,
   hiddenDependencies = emptyHiddenDependencies,
   hiddenTaskCount = 0,
-  searching = false,
+  searchHighlight = emptyGraphSearchHighlight,
+  searchTarget,
   onEditTask,
   onPreviewDocument,
   onAddDocument,
@@ -555,8 +526,6 @@ export function FeatureGraph({
   const { t } = useTranslation();
   const [flow, setFlow] =
     useState<ReactFlowInstance<GraphFlowNode, DependencyFlowEdge>>();
-  const [initialGraphZoom] = useState(readGraphZoom);
-  const graphZoom = useRef(initialGraphZoom);
   const groupHeaderMeasurements = useRef<HTMLDivElement>(null);
   const dependencies = useMemo(
     () => graphOverviewDependencies(tasks, allDependencies, groups),
@@ -593,7 +562,7 @@ export function FeatureGraph({
   });
   const hover = useHoveredEdge();
   const ariaLabelConfig = useGraphAriaLabels(t);
-  useCenterOnNodes(nodes, flow, graphZoom);
+  const viewport = useGraphViewport(nodes, flow, searchTarget, layoutPending);
 
   return (
     <>
@@ -605,45 +574,43 @@ export function FeatureGraph({
         readOnly={readOnly}
         taskTitle={taskTitle}
       />
-      <GraphCanvas
-        tasks={tasks}
-        hiddenTaskCount={hiddenTaskCount}
-        searching={searching}
-        nodes={nodes}
-        frames={frames}
-        groupHeaders={{ groups, ref: groupHeaderMeasurements }}
-        onGroupAction={onGroupAction}
-        edges={edges}
-        initialGraphZoom={initialGraphZoom}
-        onInit={setFlow}
-        onConnect={connections.onConnect}
-        onConnectStart={connections.onConnectStart}
-        onConnectEnd={connections.onConnectEnd}
-        onEdgesChange={selection.applyChanges}
-        onEdgesDelete={connections.onEdgesDelete}
-        onEdgeClick={selection.select}
-        onEdgeMouseEnter={hover.onEdgeMouseEnter}
-        onEdgeMouseLeave={hover.onEdgeMouseLeave}
-        hoveredEdgeId={hover.hoveredEdgeId}
-        onNodeClick={selection.clear}
-        onPaneClick={selection.clear}
-        onReconnect={connections.onReconnect}
-        onReconnectStart={connections.onReconnectStart}
-        onReconnectEnd={connections.onReconnectEnd}
-        onMoveEnd={(_, viewport) => {
-          graphZoom.current = viewport.zoom;
-          writeGraphZoom(viewport.zoom);
-        }}
-        connectionPending={connections.pending}
-        layoutPending={layoutPending}
-        connectionError={connections.confirming ? null : connections.error}
-        taskTitle={taskTitle}
-        layoutError={layoutError}
-        retryLayout={retryLayout}
-        onCreateTask={onCreateTask}
-        ariaLabelConfig={ariaLabelConfig}
-        readOnly={readOnly}
-      />
+      <GraphSearchHighlightContext.Provider value={searchHighlight}>
+        <GraphCanvas
+          tasks={tasks}
+          hiddenTaskCount={hiddenTaskCount}
+          nodes={nodes}
+          frames={frames}
+          groupHeaders={{ groups, ref: groupHeaderMeasurements }}
+          onGroupAction={onGroupAction}
+          edges={edges}
+          initialGraphZoom={viewport.initialGraphZoom}
+          onInit={setFlow}
+          onConnect={connections.onConnect}
+          onConnectStart={connections.onConnectStart}
+          onConnectEnd={connections.onConnectEnd}
+          onEdgesChange={selection.applyChanges}
+          onEdgesDelete={connections.onEdgesDelete}
+          onEdgeClick={selection.select}
+          onEdgeMouseEnter={hover.onEdgeMouseEnter}
+          onEdgeMouseLeave={hover.onEdgeMouseLeave}
+          hoveredEdgeId={hover.hoveredEdgeId}
+          onNodeClick={selection.clear}
+          onPaneClick={selection.clear}
+          onReconnect={connections.onReconnect}
+          onReconnectStart={connections.onReconnectStart}
+          onReconnectEnd={connections.onReconnectEnd}
+          onMoveEnd={viewport.onMoveEnd}
+          connectionPending={connections.pending}
+          layoutPending={layoutPending}
+          connectionError={connections.confirming ? null : connections.error}
+          taskTitle={taskTitle}
+          layoutError={layoutError}
+          retryLayout={retryLayout}
+          onCreateTask={onCreateTask}
+          ariaLabelConfig={ariaLabelConfig}
+          readOnly={readOnly}
+        />
+      </GraphSearchHighlightContext.Provider>
       <RemoveDependencyConfirmation
         dependency={connections.confirming}
         error={connections.error}
@@ -695,7 +662,6 @@ function RemoveDependencyConfirmation({
 interface GraphCanvasProps {
   tasks: Task[];
   hiddenTaskCount: number;
-  searching: boolean;
   nodes: GraphFlowNode[];
   frames: TaskGroupFrame[];
   groupHeaders: Pick<
@@ -749,7 +715,6 @@ interface GraphCanvasProps {
 function GraphCanvas({
   tasks,
   hiddenTaskCount,
-  searching,
   nodes,
   frames,
   groupHeaders,
@@ -851,7 +816,6 @@ function GraphCanvas({
         taskCount={tasks.length}
         hasGroups={frames.length > 0}
         hiddenTaskCount={hiddenTaskCount}
-        searching={searching}
         layoutError={layoutError}
         onCreateTask={onCreateTask}
         onRetryLayout={retryLayout}
@@ -865,7 +829,6 @@ function GraphState({
   taskCount,
   hasGroups,
   hiddenTaskCount,
-  searching,
   layoutError,
   onCreateTask,
   onRetryLayout,
@@ -874,25 +837,12 @@ function GraphState({
   taskCount: number;
   hasGroups: boolean;
   hiddenTaskCount: number;
-  searching: boolean;
   layoutError: { message: string | undefined } | undefined;
   onCreateTask: () => void;
   onRetryLayout: () => void;
   readOnly: boolean;
 }) {
   const { t } = useTranslation();
-  // 検索で何も残らなかったときは、完了非表示の説明を出すと理由を取り違える。
-  // 絞り込みが効いている限り、そちらを先に答える。
-  if (!hasGroups && taskCount === 0 && searching && !layoutError)
-    return (
-      <div className="graph-empty">
-        <span>
-          <SearchX aria-hidden="true" focusable="false" size={24} />
-        </span>
-        <h2>{t("workspace.graphNoMatchTitle")}</h2>
-        <p>{t("workspace.graphNoMatchDetail")}</p>
-      </div>
-    );
   // 全タスクが完了した feature にもグラフはあり、非表示は読み手が選んだ見え方
   // にすぎない。ここで最初のノードを促すと feature が空だと言うことになり、
   // 本来はトグルで解決する場面にタスク追加ボタンを置いてしまう。

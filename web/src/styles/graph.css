@@ -185,6 +185,17 @@
   outline-offset: -1px;
 }
 
+/* 検索の一致は outline で囲む。border を太くすると寸法が動き、::after は依存
+   待ちの破線が使っている。隙間を空け、カード自身の枠と別の線として見せる。 */
+.task-node.is-search-match {
+  outline: 3px solid var(--search-match);
+  outline-offset: 2px;
+}
+
+.task-node.is-search-current {
+  outline-width: 7px;
+}
+
 /* The status has its badge in the header, so the node body does not repeat it
    in a colour; a merged node only fades, because nothing is left to do on it. */
 .task-node.state-merged {
@@ -640,4 +651,25 @@ span.node-hidden-dependency svg {
 .graph-group-row {
   height: 100%;
   padding: 0 10px;
+}
+
+/* 行は隙間なく並ぶので、枠を内側へ引き、隣の行と重ならないようにする。 */
+.graph-group-row.is-search-match {
+  border-radius: 4px;
+  outline: 2px solid var(--search-match);
+  outline-offset: -3px;
+}
+
+.graph-group-row.is-search-current {
+  outline-width: 4px;
+  outline-offset: -4px;
+}
+
+.node-search-match {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

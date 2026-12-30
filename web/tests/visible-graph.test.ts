@@ -155,7 +155,7 @@ describe("hideTasks", () => {
         makeDependency({ blockerTaskId: "a", blockedTaskId: "b" }),
         makeDependency({ blockerTaskId: "b", blockedTaskId: "c" }),
       ],
-      // 完了済みと検索の不一致を 1 つの述語に束ねても、間に挟まった連鎖は
+      // 完了済みとほかの理由を 1 つの述語に束ねても、間に挟まった連鎖は
       // 残ったノード 1 つにまとめて代表される。
       (task) => isFinishedTask(task) || task.id === "b",
     );

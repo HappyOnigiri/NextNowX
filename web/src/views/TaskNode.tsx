@@ -6,7 +6,7 @@ import {
   type NodeProps,
 } from "@xyflow/react";
 import { ExternalLink, Eye, Pencil, Plus } from "lucide-react";
-import { useEffect } from "react";
+import { useContext, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import {
   DocumentKind,
@@ -18,6 +18,7 @@ import {
 import { taskDisplayStateToken } from "../i18n/domain";
 import { CopyableIdentifier } from "./CopyableIdentifier";
 import { EntityIcon } from "./EntityIcon";
+import { GraphSearchHighlightContext } from "./graphSearch";
 import { IconButton } from "./IconButton";
 import { PullRequestFlags } from "./PullRequestFlags";
 import { taskCardColors } from "./taskCardColors";
@@ -195,6 +196,24 @@ function TaskHiddenDependencies({
   );
 }
 
+function useSearchMatch(taskId: string) {
+  const { t } = useTranslation();
+  const { matchedIds, currentId } = useContext(GraphSearchHighlightContext);
+  if (!matchedIds.has(taskId)) return { className: "", label: null };
+  const current = taskId === currentId;
+  // 枠は見た目だけの区別なので、支援技術には同じことを文言で残す。
+  return {
+    className: current
+      ? "is-search-match is-search-current"
+      : "is-search-match",
+    label: (
+      <span className="node-search-match">
+        {t(current ? "workspace.searchCurrentMatch" : "workspace.searchMatch")}
+      </span>
+    ),
+  };
+}
+
 export function TaskNode({
   id,
   data,
@@ -204,6 +223,7 @@ export function TaskNode({
   const { t } = useTranslation();
   const updateNodeInternals = useUpdateNodeInternals();
   const { triggerProps, tooltip } = useOverflowTooltip(data.title);
+  const searchMatch = useSearchMatch(id);
   const incomingPorts = data.incomingPorts ?? emptyPorts;
   const outgoingPorts = data.outgoingPorts ?? emptyPorts;
 
@@ -213,7 +233,8 @@ export function TaskNode({
 
   if (data.compact) {
     return (
-      <div className="graph-group-row">
+      <div className={`graph-group-row ${searchMatch.className}`}>
+        {searchMatch.label}
         <TaskHiddenDependencies dependencies={data.hiddenDependencies} />
         <TaskGroupRow
           state={data.state}
@@ -229,9 +250,10 @@ export function TaskNode({
 
   return (
     <div
-      className={`task-node state-${taskDisplayStateToken(data.state)} ${data.dormant ? "is-dormant" : ""} ${data.blocked ? "is-dependency-blocked" : ""} ${selected ? "is-selected" : ""}`}
+      className={`task-node state-${taskDisplayStateToken(data.state)} ${data.dormant ? "is-dormant" : ""} ${data.blocked ? "is-dependency-blocked" : ""} ${selected ? "is-selected" : ""} ${searchMatch.className}`}
       style={taskCardColors(data.color)}
     >
+      {searchMatch.label}
       <Handle
         type="target"
         position={Position.Left}

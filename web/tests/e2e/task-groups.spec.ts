@@ -467,11 +467,12 @@ test("switches between aggregated group edges and individual task edges", async 
   await page
     .getByRole("textbox", { name: "Search tasks on this graph" })
     .fill("Publish inputs");
-  await expect(rows).toHaveCount(1);
-  await expect(stage.locator(".graph-task-group")).toHaveCount(1);
-  await expect(
-    rows.getByRole("img", { name: "Hidden dependents: Ungrouped task" }),
-  ).toBeVisible();
+  // 検索は行を減らさず、一致した行だけを強調する。
+  const matches = stage.locator(".is-search-match");
+  await expect(matches).toHaveCount(1);
+  await expect(rows.and(matches)).toContainText("Publish inputs");
+  await expect(rows).toHaveCount(3);
+  await expect(stage.locator(".graph-task-group")).toHaveCount(2);
 
   await page.keyboard.press("Escape");
   await settleGraph(page);
