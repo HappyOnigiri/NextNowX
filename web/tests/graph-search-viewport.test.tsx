@@ -75,7 +75,11 @@ describe("graph search viewport", () => {
     );
     expect(setCenter).toHaveBeenCalledTimes(2);
     expect(centeredIds()).toEqual(["T-2"]);
-    expect(setCenter).toHaveBeenLastCalledWith(0, 0, { zoom: 1, duration: 0 });
+    expect(setCenter).toHaveBeenLastCalledWith(0, 0, {
+      zoom: 1,
+      interpolate: "linear",
+      duration: 0,
+    });
 
     // データの取り直しは同じ指示のままノードを作り直す。
     layoutWith(["T-1", "T-2"]);

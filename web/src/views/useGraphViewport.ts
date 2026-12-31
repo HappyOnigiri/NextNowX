@@ -14,6 +14,9 @@ function centerOn(nodes: GraphFlowNode[], flow: GraphFlow, zoom: number) {
     bounds.y + bounds.height / 2,
     {
       zoom,
+      // 既定の補間は移動の途中で縮小する。次の移動に中断されると、縮小した倍率が
+      // onMoveEnd からユーザーの倍率として保存される。
+      interpolate: "linear",
       duration: window.matchMedia("(prefers-reduced-motion: reduce)").matches
         ? 0
         : 260,

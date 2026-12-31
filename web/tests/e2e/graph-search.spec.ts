@@ -65,6 +65,18 @@ test("highlights matches in place and steps through them with Enter", async ({
     Math.abs(card.y + card.height / 2 - (stage.y + stage.height / 2)),
   ).toBeLessThan(2);
 
+  // 移動の途中で次を求め続けても、画面の倍率は変わらない。
+  await field.fill("t");
+  await expect(matches).toHaveCount(16);
+  const zoom = () =>
+    viewport.evaluate((element) => new DOMMatrix(element.style.transform).a);
+  const zoomBefore = await zoom();
+  for (let step = 0; step < 8; step += 1)
+    await page.keyboard.press("Enter", { delay: 60 });
+  await expect(page.getByText("8 of 16", { exact: true })).toBeVisible();
+  await settleGraph(page);
+  expect(await zoom()).toBeCloseTo(zoomBefore, 5);
+
   // 一致が無くてもグラフは残り、件数欄だけがそれを伝える。
   await field.fill("no such task");
   await expect(matches).toHaveCount(0);
