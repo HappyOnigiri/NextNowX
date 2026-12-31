@@ -154,7 +154,18 @@ describe("graph search", () => {
     expect(enter()).toBe("T-2");
     expect(graph().searchHighlight?.currentId).toBe("T-2");
     expect(screen.getByText("1 of 3")).toBeInTheDocument();
+    // 焦点は検索欄に残り、移動先の名前は件数の読み上げが伝える。
+    const announced = document.querySelector(
+      '.graph-search [aria-live="polite"]',
+    );
+    expect(announced).toHaveTextContent(
+      "1 of 3Current search match: T-2 Ship API",
+    );
     expect(enter()).toBe("T-3");
+    expect(announced).toHaveTextContent(
+      "2 of 3Current search match: T-3 Ship schema",
+    );
+    expect(field()).toHaveFocus();
     expect(enter()).toBe("T-10");
     expect(enter()).toBe("T-2");
     expect(enter({ shiftKey: true })).toBe("T-10");

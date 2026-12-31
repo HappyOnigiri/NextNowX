@@ -17,6 +17,8 @@ export interface GraphSearch {
   matchCount: number | undefined;
   // 移動先が一致の何件目か。まだ移動していなければ undefined。
   position: number | undefined;
+  // 移動先のタスク。検索欄に焦点を残したまま、どこへ移動したかを読み上げる。
+  current: Task | undefined;
   highlight: GraphSearchHighlight;
   target: GraphSearchTarget | undefined;
   inputRef: React.RefObject<HTMLInputElement | null>;
@@ -47,6 +49,7 @@ export function useGraphSearch(
         : { matchedIds: new Set(matchedIds), currentId },
     [matchedIds, currentId],
   );
+  const current = tasks.find((task) => task.id === currentId);
   const open = useCallback(() => {
     setOpened(true);
     // 既に開いているときは打ち直せるよう、入力欄へ戻して全選択する。
@@ -84,6 +87,7 @@ export function useGraphSearch(
     input,
     matchCount: query === "" ? undefined : matchedIds.length,
     position: target ? index + 1 : undefined,
+    current,
     highlight,
     target,
     inputRef,

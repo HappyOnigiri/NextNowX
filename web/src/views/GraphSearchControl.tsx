@@ -72,6 +72,7 @@ function GraphSearchField({ search }: { search: GraphSearch }) {
         className="graph-search-count"
         id="graph-search-count"
         aria-live="polite"
+        aria-atomic="true"
       >
         <GraphSearchCount search={search} />
       </span>
@@ -89,9 +90,23 @@ function GraphSearchField({ search }: { search: GraphSearch }) {
 
 function GraphSearchCount({ search }: { search: GraphSearch }) {
   const { t } = useTranslation();
-  const { matchCount, position } = search;
+  const { matchCount, position, current } = search;
   if (matchCount === undefined) return null;
   if (position === undefined)
     return t("workspace.searchMatchCount", { count: matchCount });
-  return t("workspace.searchMatchPosition", { position, total: matchCount });
+  return (
+    <>
+      <span>
+        {t("workspace.searchMatchPosition", { position, total: matchCount })}
+      </span>
+      {current && (
+        <span className="graph-search-current">
+          {t("workspace.searchCurrentTask", {
+            id: current.id,
+            title: current.title,
+          })}
+        </span>
+      )}
+    </>
+  );
 }

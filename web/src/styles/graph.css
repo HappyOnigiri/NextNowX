@@ -665,7 +665,8 @@ span.node-hidden-dependency svg {
   outline-offset: -4px;
 }
 
-.node-search-match {
+.node-search-match,
+.graph-search-current {
   position: absolute;
   width: 1px;
   height: 1px;
