@@ -32,7 +32,7 @@ export interface VisibleGraph {
 // 描画ごとに新しく作るとキャンバスが組み直しになる。
 export const emptyHiddenDependencies = new Map<string, HiddenDependencies>();
 
-// 隠す理由は完了済みと検索の不一致があるが、呼び出し側は 1 つの述語に束ねて
+// 隠す理由はグループ外と完了済みがあるが、呼び出し側は 1 つの述語に束ねて
 // 渡す。隠したタスクを経由していた依存は捨てず、両端の表示中タスクに報告する。
 // docs/design/webui.md を参照。
 export function hideTasks(

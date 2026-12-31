@@ -83,7 +83,7 @@ function nodeHeightFor({
 
 // タスク ID は T-<連番> なので、素の文字列比較では T-10 が T-9 より前に来る。
 // ロケールを固定し、実行環境で並びが変わらないようにする。
-const taskIdOrder = new Intl.Collator("en", { numeric: true });
+export const taskIdOrder = new Intl.Collator("en", { numeric: true });
 
 function isSameLayoutRequest(
   completed: LayoutRequest | undefined,
