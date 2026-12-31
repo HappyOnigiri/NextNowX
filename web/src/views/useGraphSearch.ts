@@ -121,6 +121,9 @@ function useSearchTarget(matchedIds: string[]) {
   // 指示と同じ番号になる。
   const sequence = useRef(0);
   const index = requested ? matchedIds.indexOf(requested.taskId) : -1;
+  // 一致から外れた移動先は捨てる。残すと、再び一致したときに、画面の位置と
+  // 食い違う現在位置が復活する。
+  if (requested && index < 0) setRequested(undefined);
   const moveTo = useCallback((taskId: string) => {
     sequence.current += 1;
     setRequested({ taskId, sequence: sequence.current });

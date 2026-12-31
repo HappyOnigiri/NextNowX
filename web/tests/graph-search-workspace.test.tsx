@@ -223,6 +223,22 @@ describe("graph search", () => {
     expect(enter()).toBe("T-2");
   });
 
+  it("does not bring back the position of a match that was hidden", () => {
+    render(<FeatureWorkspace />);
+    search("ship");
+    enter();
+    expect(enter()).toBe("T-3");
+
+    const toggle = screen.getByRole("switch", { name: "Hide completed" });
+    fireEvent.click(toggle);
+    fireEvent.click(toggle);
+    expect(matched()).toEqual(["T-2", "T-3", "T-10"]);
+    expect(graph().searchTarget).toBeUndefined();
+    expect(graph().searchHighlight?.currentId).toBeUndefined();
+    expect(screen.getByText("3 matches")).toBeInTheDocument();
+    expect(enter()).toBe("T-2");
+  });
+
   it("keeps the graph and reports zero when nothing matches", () => {
     render(<FeatureWorkspace />);
     search("nothing here");
