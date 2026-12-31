@@ -7,6 +7,11 @@ import type { GraphFlowNode } from "./TaskNode";
 
 type GraphFlow = ReactFlowInstance<GraphFlowNode, DependencyFlowEdge>;
 
+interface LayoutProgress {
+  layoutPending: boolean;
+  layoutFailed: boolean;
+}
+
 function centerOn(nodes: GraphFlowNode[], flow: GraphFlow, zoom: number) {
   const bounds = flow.getNodesBounds(nodes);
   void flow.setCenter(
@@ -52,27 +57,32 @@ function useCenterOnSearchTarget(
   flow: GraphFlow | undefined,
   graphZoom: React.RefObject<number>,
   target: GraphSearchTarget | undefined,
-  layoutPending: boolean,
+  { layoutPending, layoutFailed }: LayoutProgress,
 ) {
   // データの取り直しでも nodes は変わる。処理済みの番号を覚え、ユーザーが
   // 動かした画面を前の移動先へ戻さない。
   const handledSequence = useRef<number>(undefined);
+  // 配置に失敗している間は前回の座標へ寄せる。配置が成功したら寄せ直すので、
+  // 処理済みとは分けて覚える。
+  const staleSequence = useRef<number>(undefined);
   useEffect(() => {
     if (!flow || !target || layoutPending) return;
     if (target.sequence === handledSequence.current) return;
+    if (layoutFailed && target.sequence === staleSequence.current) return;
     const node = nodes.find(({ id }) => id === target.taskId);
     // まだ配置されていなければ処理済みにせず、次のレイアウトで寄せる。
     if (!node) return;
-    handledSequence.current = target.sequence;
+    const handled = layoutFailed ? staleSequence : handledSequence;
+    handled.current = target.sequence;
     centerOn([node], flow, graphZoom.current);
-  }, [nodes, flow, graphZoom, target, layoutPending]);
+  }, [nodes, flow, graphZoom, target, layoutPending, layoutFailed]);
 }
 
 export function useGraphViewport(
   nodes: GraphFlowNode[],
   flow: GraphFlow | undefined,
   searchTarget: GraphSearchTarget | undefined,
-  layoutPending: boolean,
+  layout: LayoutProgress,
 ) {
   const [initialGraphZoom] = useState(readGraphZoom);
   const graphZoom = useRef(initialGraphZoom);
@@ -82,6 +92,6 @@ export function useGraphViewport(
   }, []);
   // 両方が同じ更新で走ったときに検索の移動先が残るよう、この順で呼ぶ。
   useCenterOnNodes(nodes, flow, graphZoom);
-  useCenterOnSearchTarget(nodes, flow, graphZoom, searchTarget, layoutPending);
+  useCenterOnSearchTarget(nodes, flow, graphZoom, searchTarget, layout);
   return { initialGraphZoom, onMoveEnd };
 }

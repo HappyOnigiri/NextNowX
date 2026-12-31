@@ -32,12 +32,15 @@ const props: ComponentProps<typeof FeatureGraph> = {
   onCreateTask: vi.fn(),
 };
 
-function layoutWith(ids: string[], layoutPending = false) {
+function layoutWith(
+  ids: string[],
+  { layoutPending = false, layoutFailed = false } = {},
+) {
   graphMocks.useGraphLayout.mockReturnValue({
     frames: [],
     edgeRoutes: new Map(),
     nodes: ids.map((id) => ({ id, type: "task", data: {} })),
-    layoutError: undefined,
+    layoutError: layoutFailed ? { message: "layout failed" } : undefined,
     layoutPending,
     retryLayout: vi.fn(),
   });
@@ -102,13 +105,41 @@ describe("graph search viewport", () => {
     const view = render(<FeatureGraph {...props} searchTarget={target} />);
     expect(centeredIds()).toEqual(["T-1"]);
 
-    layoutWith(["T-1", "T-2"], true);
+    layoutWith(["T-1", "T-2"], { layoutPending: true });
     view.rerender(<FeatureGraph {...props} searchTarget={target} />);
     expect(centeredIds()).toEqual(["T-1", "T-2"]);
 
     layoutWith(["T-1", "T-2"]);
     view.rerender(<FeatureGraph {...props} searchTarget={target} />);
     expect(centeredIds()).toEqual(["T-2"]);
+    expect(setCenter).toHaveBeenCalledTimes(3);
+  });
+
+  it("moves again once a failed layout succeeds on retry", () => {
+    const { setCenter } = graphMocks.flow;
+    const target = { taskId: "T-2", sequence: 1 };
+    const view = render(<FeatureGraph {...props} />);
+    const rerenderWith = (options?: Parameters<typeof layoutWith>[1]) => {
+      layoutWith(["T-1", "T-2"], options);
+      view.rerender(<FeatureGraph {...props} searchTarget={target} />);
+    };
+
+    // 失敗中は前回の配置が残るので、その上で 1 度だけ移動する。
+    rerenderWith({ layoutPending: true });
+    expect(setCenter).toHaveBeenCalledOnce();
+    rerenderWith({ layoutFailed: true });
+    expect(setCenter).toHaveBeenCalledTimes(2);
+    expect(centeredIds()).toEqual(["T-2"]);
+    rerenderWith({ layoutFailed: true });
+    expect(setCenter).toHaveBeenCalledTimes(2);
+
+    // 再試行で座標が変わるので、同じ指示のまま新しい位置へ寄せ直す。
+    rerenderWith({ layoutPending: true });
+    expect(setCenter).toHaveBeenCalledTimes(2);
+    rerenderWith();
+    expect(setCenter).toHaveBeenCalledTimes(3);
+    expect(centeredIds()).toEqual(["T-2"]);
+    rerenderWith();
     expect(setCenter).toHaveBeenCalledTimes(3);
   });
 });

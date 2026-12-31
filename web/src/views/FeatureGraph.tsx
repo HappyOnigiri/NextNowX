@@ -562,7 +562,10 @@ export function FeatureGraph({
   });
   const hover = useHoveredEdge();
   const ariaLabelConfig = useGraphAriaLabels(t);
-  const viewport = useGraphViewport(nodes, flow, searchTarget, layoutPending);
+  const viewport = useGraphViewport(nodes, flow, searchTarget, {
+    layoutPending,
+    layoutFailed: layoutError !== undefined,
+  });
 
   return (
     <>
